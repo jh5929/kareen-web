@@ -88,10 +88,10 @@
         .site-header { position: sticky; top: 0; z-index: 40; background: rgba(249,247,242,0.94);
                        backdrop-filter: saturate(1.3) blur(10px); -webkit-backdrop-filter: saturate(1.3) blur(10px);
                        border-bottom: 1px solid var(--line); }
-        .header-inner { max-width: var(--max-width); margin: 0 auto; height: var(--header-h); padding: 0 var(--gutter);
-                        display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-        .brand { display: flex; flex-direction: column; line-height: 1; cursor: pointer; background: none; border: none; padding: 0; text-align: left; }
-        .brand-name { font-family: var(--serif); font-weight: 600; font-size: 18px; letter-spacing: 2.6px; color: var(--navy); white-space: nowrap; }
+        .header-inner { max-width: var(--max-width); margin: 0 auto; height: var(--header-h); padding: 0 16px;
+                        display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+        .brand { display: flex; flex-direction: column; line-height: 1; cursor: pointer; background: none; border: none; padding: 0; text-align: left; min-width: 0; }
+        .brand-name { font-family: var(--serif); font-weight: 600; font-size: 13px; letter-spacing: 0.9px; color: var(--navy); white-space: nowrap; }
         .brand-sub { font-size: 8.5px; font-weight: 500; letter-spacing: 3.2px; color: var(--muted); margin-top: 6px; white-space: nowrap; }
 
         .top-nav { display: none; align-self: stretch; gap: 30px; }
@@ -103,35 +103,26 @@
         .top-nav .nav-link.has-items::before { content: ''; position: absolute; top: 50%; right: -9px; margin-top: -9px;
                                                width: 5px; height: 5px; border-radius: 50%; background: var(--gold); }
 
-        .header-actions { display: flex; align-items: center; gap: 12px; }
-        .avatar-btn { width: 36px; height: 36px; border-radius: 50%; padding: 2px; border: 1px solid var(--line-strong);
-                      background: #fff; overflow: hidden; transition: border-color 0.2s; }
+        .header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+        .avatar-btn { width: 34px; height: 34px; border-radius: 50%; padding: 2px; border: 1px solid var(--line-strong);
+                      background: #fff; overflow: hidden; transition: border-color 0.2s; flex-shrink: 0; }
         .avatar-btn:hover { border-color: var(--gold); }
         .avatar-btn img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; object-position: top; }
-        .btn-wa-head { display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 15px; border: none; border-radius: 3px;
-                       background: var(--navy); color: var(--gold); font-size: 13px; font-weight: 600; letter-spacing: 0.2px;
-                       transition: background 0.2s; white-space: nowrap; }
+        .btn-wa-head { display: inline-flex; align-items: center; gap: 5px; height: 34px; padding: 0 11px; border: none; border-radius: 3px;
+                       background: var(--navy); color: var(--gold); font-size: 12px; font-weight: 600; letter-spacing: 0.2px;
+                       transition: background 0.2s; white-space: nowrap; flex-shrink: 0; }
         .btn-wa-head:hover { background: #142b50; }
         @media (max-width: 359px) {
             .btn-wa-head span { display: none; }
-            .btn-wa-head { padding: 0 11px; }
-            .brand-name { font-size: 16px; letter-spacing: 2px; }
+            .btn-wa-head { padding: 0 10px; }
         }
 
         /* ================= 首屏顾问介绍（紧凑，不占满屏） ================= */
         .view-container { width: 100%; max-width: var(--max-width); margin: 0 auto; flex: 1; }
-        .intro { padding: 20px var(--gutter) 16px; }
-        .intro .eyebrow { display: flex; align-items: center; gap: 8px; font-size: 10px; letter-spacing: 1.4px; }
-        .intro .eyebrow::before { content: ''; width: 18px; height: 1px; background: var(--gold); flex-shrink: 0; }
+        .intro { padding: 20px var(--gutter) 14px; }
         .intro-title { font-family: var(--serif); font-weight: 500; font-size: clamp(24px, 6.2vw, 40px); line-height: 1.16;
-                       letter-spacing: -0.3px; color: var(--navy); margin: 10px 0 14px; max-width: 22ch; }
+                       letter-spacing: -0.3px; color: var(--navy); margin: 0; max-width: 24ch; }
         .intro-title em { font-style: italic; font-weight: 600; color: var(--navy); }
-        .intro-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 10px 0;
-                       border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font-size: 11.5px; color: var(--muted); }
-        .intro-stat { display: inline-flex; align-items: baseline; gap: 4px; min-width: 0; white-space: nowrap; }
-        .intro-stat .n { font-family: var(--serif); font-size: 13.5px; font-weight: 600; color: var(--navy); line-height: 1.2; }
-        .intro-stat .l { font-size: 10.5px; letter-spacing: 0.4px; color: var(--muted); }
-        .intro-dot { color: var(--gold-deep); font-weight: 600; user-select: none; }
 
         /* ================= 搜索 + 筛选工具条 ================= */
         .controls-band { padding: 0; }
@@ -294,7 +285,7 @@
         .view-section.active { display: block; }
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
         .page { max-width: var(--read-width); margin: 0 auto; padding: 30px var(--gutter) 40px; }
-        .page-title { font-family: var(--serif); font-weight: 500; font-size: 30px; line-height: 1.15; color: var(--navy); margin: 10px 0 8px; }
+        .page-title { font-family: var(--serif); font-weight: 500; font-size: 30px; line-height: 1.15; color: var(--navy); margin: 0 0 22px; }
         .page-lede { font-size: 14px; color: var(--muted); margin: 0 0 26px; max-width: 52ch; }
         .field-label { display: block; font-size: 10.5px; font-weight: 600; letter-spacing: 1.6px; text-transform: uppercase; color: var(--navy); margin-bottom: 12px; }
 
@@ -377,7 +368,7 @@
         .pulse-cell .n { font-family: var(--serif); font-size: 19px; font-weight: 600; color: var(--navy); line-height: 1.15; }
         .pulse-cell .l { font-size: 9.5px; text-transform: uppercase; letter-spacing: 1.1px; font-weight: 500; color: var(--muted); margin-top: 6px; }
         .insight-block { background: #fff; padding: 22px; border-radius: var(--radius); margin-bottom: 14px; border: 1px solid var(--line); }
-        .insight-block h4 { margin: 0 0 4px; font-family: var(--serif); font-weight: 600; color: var(--navy); font-size: 18px; }
+        .insight-block h4 { margin: 0 0 16px; font-family: var(--serif); font-weight: 600; color: var(--navy); font-size: 18px; }
         .insight-block > small { display: block; font-size: 12px; color: var(--muted); margin-bottom: 18px; }
         .psf-row { margin-bottom: 16px; }
         .psf-row:last-child { margin-bottom: 0; }
@@ -541,16 +532,13 @@
             .app-container { padding-bottom: 0; }
             .bottom-nav { display: none; }
             .top-nav { display: flex; }
-            .header-inner { height: 70px; }
-            .intro { padding: 48px var(--gutter) 28px; display: grid; grid-template-columns: 1.25fr 1fr; column-gap: 48px; align-items: end; }
-            .intro .eyebrow { grid-column: 1 / -1; font-size: 10.5px; letter-spacing: 2px; }
-            .intro-title { font-size: clamp(32px, 3.6vw, 44px); max-width: 18ch; margin: 16px 0 0; }
-            .intro-stats { align-self: end; flex-wrap: nowrap; gap: 0; padding: 0; }
-            .intro-stat { flex: 1; display: flex; flex-direction: column; gap: 3px; padding: 12px 0 12px 18px; border-left: 1px solid var(--line); }
-            .intro-stat:first-child { border-left: none; padding-left: 0; }
-            .intro-stat .n { font-size: 21px; }
-            .intro-stat .l { font-size: 9.5px; letter-spacing: 1.2px; text-transform: uppercase; }
-            .intro-dot { display: none; }
+            .header-inner { height: 70px; padding: 0 var(--gutter); gap: 16px; }
+            .brand-name { font-size: 17px; letter-spacing: 2.2px; }
+            .header-actions { gap: 12px; }
+            .avatar-btn { width: 36px; height: 36px; }
+            .btn-wa-head { gap: 7px; height: 38px; padding: 0 15px; font-size: 13px; }
+            .intro { display: block; padding: 36px var(--gutter) 20px; }
+            .intro-title { font-size: clamp(32px, 3.6vw, 44px); max-width: 24ch; margin: 0; }
             .listing-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 24px; }
             .page { padding-top: 44px; }
             .page-title { font-size: 36px; }
@@ -609,9 +597,8 @@
     <div class="app-container">
         <header id="mainHeader" class="site-header">
             <div class="header-inner">
-                <button class="brand" onclick="switchNav('search')" aria-label="Kareen Loke Property Advisory — home">
-                    <span class="brand-name">KAREEN LOKE</span>
-                    <span class="brand-sub">PROPERTY ADVISORY</span>
+                <button class="brand" onclick="switchNav('search')" aria-label="Property Advisory — home">
+                    <span class="brand-name">PROPERTY ADVISORY</span>
                 </button>
 
                 <nav class="top-nav" aria-label="Primary">
@@ -635,15 +622,7 @@
         <main class="view-container">
             <div id="searchView" class="view-section active">
                 <section class="intro" aria-label="Introduction">
-                    <div class="eyebrow">Kuala Lumpur — Selangor — Private Advisory</div>
                     <h1 class="intro-title">Curated Malaysia properties for <em>long-term value.</em></h1>
-                    <div class="intro-stats">
-                        <div class="intro-stat"><span class="n">5+</span><span class="l">Years Advisory</span></div>
-                        <span class="intro-dot" aria-hidden="true">·</span>
-                        <div class="intro-stat"><span class="n">120+</span><span class="l">Asset Matches</span></div>
-                        <span class="intro-dot" aria-hidden="true">·</span>
-                        <div class="intro-stat"><span class="n">REN 72111</span><span class="l">Licensed Negotiator</span></div>
-                    </div>
                 </section>
 
                 <div class="controls-band">
@@ -709,9 +688,7 @@
 
             <div id="compareView" class="view-section">
                 <div class="page">
-                    <div class="eyebrow">Side by side</div>
                     <h2 class="page-title">Compare Matrix</h2>
-                    <p class="page-lede">Select up to 3 properties from the list to analyse side by side.</p>
                     <div id="compareContainer">
                         <div class="empty-compare">No properties selected yet. Tap the compare icon on any project card.</div>
                     </div>
@@ -720,9 +697,7 @@
 
             <div id="scheduleView" class="view-section">
                 <div class="page">
-                    <div class="eyebrow">Private viewing</div>
                     <h2 class="page-title">Schedule a Viewing</h2>
-                    <p class="page-lede">Synchronised with Kareen's real-time availability calendar.</p>
                     <label id="calendarMonthLabel" class="field-label">Select Date</label>
                     <div class="date-scroller" id="dateScroller"></div>
 
@@ -780,7 +755,7 @@
         </main>
 
         <footer class="site-footer">
-            <span><b>KAREEN LOKE</b> &nbsp;·&nbsp; Property Advisory</span>
+            <span><b>PROPERTY ADVISORY</b></span>
             <span>REN 72111 · Knight World Realty (M) Sdn Bhd</span>
         </footer>
 
@@ -1322,8 +1297,7 @@
                 </div>`;
 
             // --- 每尺价比较 ---
-            html += '<div class="insight-block"><h4>Price per sq ft</h4>' +
-                    '<small>Entry price divided by the smallest layout in each project.</small>';
+            html += '<div class="insight-block"><h4>Price per sq ft</h4>';
 
             if (!withPsf.length) {
                 html += '<div class="psf-sub">No listing has a built-up size recorded yet.</div>';
@@ -1361,8 +1335,7 @@
                 const k = p.status || 'Unspecified';
                 byStatus[k] = (byStatus[k] || 0) + 1;
             });
-            html += '<div class="insight-block"><h4>Availability</h4>' +
-                    '<small>Where the portfolio sits right now.</small><div class="status-pills">';
+            html += '<div class="insight-block"><h4>Availability</h4><div class="status-pills">';
             Object.keys(byStatus).forEach(k => {
                 html += `<span class="status-pill">${esc(k)}<b>${byStatus[k]}</b></span>`;
             });
