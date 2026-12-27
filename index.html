@@ -2,439 +2,705 @@
 <html lang="en">
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Kareen Loke | Premium Real Estate</title>
-    
-    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Kareen Loke | Property Advisory</title>
+    <meta name="description" content="Curated Malaysia properties for long-term value. Private property advisory by Kareen Loke · REN 72111.">
+    <meta name="theme-color" content="#F9F7F2">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,700&display=swap" rel="stylesheet">
-    
+    <!-- 原本用的是旧版 /css? 端点却配上 v2 的 wght@ 语法导致 400；这里同时把分号编码为 %3B，避免在经过 URL 规范化代理时再次被截断返回 400 -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300%3B400%3B500%3B600%3B700&family=Playfair+Display:ital,wght@0,500%3B0,600%3B0,700%3B1,600&display=swap" rel="stylesheet">
+
     <script src='https://api.mapbox.com/mapbox-gl-js/v3.0.1/mapbox-gl.js'></script>
     <link href='https://api.mapbox.com/mapbox-gl-js/v3.0.1/mapbox-gl.css' rel='stylesheet' />
 
     <style>
+        /* ================= 设计变量 =================
+           深藏蓝 + 香槟金 + 暖米白。旧变量名（--bg-dark / --primary …）保留为别名，
+           因为 JS 产生的 HTML 里还有行内样式在用它们。 */
         :root {
-            --primary: #C8A96E;
+            --navy: #0B1D3A;
+            --gold: #C8A96E;
+            --gold-deep: #A68A52;
+            --ivory: #F9F7F2;
+            --white: #FFFFFF;
+            --line: #E5DFD3;
+            --line-strong: #D5CCBA;
+            --ink: #22262C;
+            --muted: #6B7280;
+
+            --primary: var(--gold);
             --primary-hover: #b5955b;
-            --bg-dark: #0B1D3A;
+            --bg-dark: var(--navy);
             --bg-darker: #061124;
-            --bg-light: #F9F7F2;
-            --text-main: #333333;
-            --text-muted: #888888;
-            --card-bg: #ffffff;
-            --border-color: #e5dfd3;
-            --accent: #FF7F50;
-            --success: #2E8B57;
-            --max-width: 600px;
+            --bg-light: var(--ivory);
+            --text-main: var(--ink);
+            --text-muted: var(--muted);
+            --card-bg: var(--white);
+            --border-color: var(--line);
+            --success: #4E7A5F;
+
+            --serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
+            --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            --max-width: 1180px;
+            --read-width: 860px;
+            --header-h: 64px;
+            --nav-h: 62px;
+            --gutter: 20px;
+            --radius: 4px;
+            --ease: cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-        body { margin: 0; padding: 0; font-family: 'Inter', sans-serif; color: var(--text-main); background: #e9e9e9; display: flex; justify-content: center; }
-        
-        .app-container { width: 100%; max-width: var(--max-width); background: var(--bg-light); min-height: 100vh; position: relative; overflow-x: hidden; padding-bottom: 80px; box-shadow: 0 0 40px rgba(0,0,0,0.1); display: flex; flex-direction: column; }
+        [hidden] { display: none !important; }
+        html { -webkit-text-size-adjust: 100%; }
+        body { margin: 0; padding: 0; font-family: var(--sans); font-size: 15px; line-height: 1.55; color: var(--ink);
+               background: var(--ivory); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+        body.detail-open { overflow: hidden; }
+
+        /* overflow-x: clip 而不是 hidden —— hidden 会把容器变成捲动容器，吸顶 header 就黏不住了 */
+        .app-container { width: 100%; min-height: 100vh; position: relative; overflow-x: clip;
+                         padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom)); display: flex; flex-direction: column; }
         a { color: inherit; text-decoration: none; }
         img { max-width: 100%; display: block; }
         button, input, select { font-family: inherit; outline: none; }
+        button { cursor: pointer; }
+        button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 
-        #toast-container { position: fixed; top: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; }
-        .toast { background: #fff; padding: 14px 24px; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); font-size: 14px; font-weight: 600; transform: translateX(150%); transition: 0.3s; display: flex; align-items: center; border-left: 4px solid var(--primary); }
-        .toast.show { transform: translateX(0); }
+        /* 1.5px 细线图示，全站一套 */
+        .ic { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5;
+              stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; display: block; }
+        .ic-sm { width: 15px; height: 15px; }
+        .ic-lg { width: 21px; height: 21px; }
 
-        header { position: sticky; top: 0; z-index: 40; background: var(--bg-dark); padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; }
-        .brand { font-family: 'Playfair Display', serif; font-weight: 700; font-size: 20px; letter-spacing: 1px; color: var(--primary); }
-        .agent-profile { display: flex; align-items: center; gap: 10px; color: #fff; cursor: pointer; }
-        .agent-profile img { width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--primary); object-fit: cover; object-position: top; }
-        .agent-info { display: flex; flex-direction: column; text-align: right; }
-        .agent-info span:first-child { font-weight: 600; font-size: 14px; }
-        .agent-info span:last-child { font-size: 10px; color: var(--primary); font-weight: 700; letter-spacing: 0.5px; }
+        .eyebrow { font-size: 10.5px; font-weight: 500; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); }
 
-        .search-module { background: var(--bg-darker); padding: 20px; color: #fff; border-bottom-left-radius: 20px; border-bottom-right-radius: 20px; box-shadow: 0 10px 20px rgba(0,0,0,0.1); z-index: 10; }
-        .search-tabs { display: flex; background: #fff; border-radius: 8px; overflow: hidden; margin-bottom: 16px; }
-        .search-tabs button { flex: 1; padding: 12px 0; border: none; background: transparent; font-weight: 600; font-size: 13px; color: var(--text-main); cursor: pointer; transition: 0.2s; }
-        .search-tabs button:first-child { border-right: 1px solid #eee; }
-        .search-tabs button.active { background: var(--bg-light); color: var(--primary); border-bottom: 3px solid var(--primary); }
-        .search-bar { display: flex; gap: 8px; margin-bottom: 16px; }
-        .search-input-wrap { flex: 1; display: flex; background: #fff; border-radius: 8px; overflow: hidden; }
-        .search-input-wrap input { flex: 1; padding: 12px 16px; border: none; font-size: 14px; color: var(--text-main); }
-        .search-input-wrap button { background: transparent; border: none; padding: 0 16px; color: var(--bg-dark); font-size: 16px; cursor: pointer; }
-        .filter-btn { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; width: 44px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--primary); font-size: 18px; }
-        .price-range { margin-top: 10px; }
-        .price-range-labels { display: flex; justify-content: space-between; font-size: 11px; font-weight: 600; color: #bbb; margin-bottom: 8px; text-transform: uppercase; }
-        .price-range-labels span b { color: #fff; font-size: 13px; margin-left: 4px; }
-        .price-slider { width: 100%; appearance: none; height: 4px; border-radius: 4px; background: rgba(255,255,255,0.2); }
-        .price-slider::-webkit-slider-thumb { appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--primary); border: 3px solid #fff; cursor: pointer; }
+        /* ---------- Toast ---------- */
+        #toast-container { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 9999;
+                           display: flex; flex-direction: column; align-items: center; gap: 8px; width: max-content; max-width: calc(100vw - 32px); pointer-events: none; }
+        .toast { background: var(--navy); color: #fff; padding: 12px 18px; border-radius: 3px; font-size: 13px; font-weight: 500;
+                 box-shadow: 0 12px 30px -12px rgba(11,29,58,0.45); transform: translateY(-16px); opacity: 0;
+                 transition: transform 0.3s var(--ease), opacity 0.3s; border-left: 2px solid var(--gold); }
+        .toast.show { transform: translateY(0); opacity: 1; }
 
-        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 200; display: none; opacity: 0; transition: opacity 0.3s; }
-        .filter-sheet { position: fixed; bottom: -100%; left: 0; width: 100%; background: #fff; border-top-left-radius: 24px; border-top-right-radius: 24px; padding: 24px; z-index: 201; transition: bottom 0.3s cubic-bezier(0.1, 0.8, 0.2, 1); max-height: 85vh; overflow-y: auto; max-width: var(--max-width); margin: 0 auto; right: 0; }
-        .filter-sheet.active { bottom: 0; }
-        .modal-overlay.active { display: block; opacity: 1; }
-        .filter-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-        .filter-header h3 { font-family: 'Playfair Display', serif; font-size: 20px; margin: 0; color: var(--bg-dark); }
-        .close-btn { font-size: 24px; color: var(--text-muted); cursor: pointer; border: none; background: none; }
-        .filter-group { margin-bottom: 20px; }
-        .filter-group label { display: block; font-size: 12px; font-weight: 700; color: var(--bg-dark); margin-bottom: 10px; text-transform: uppercase; }
-        .chip-container { display: flex; flex-wrap: wrap; gap: 8px; }
-        .chip { padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-light); font-size: 13px; font-weight: 600; color: var(--text-muted); cursor: pointer; transition: 0.2s; }
-        .chip.selected { background: var(--bg-dark); color: var(--primary); border-color: var(--bg-dark); }
-        .filter-action { position: sticky; bottom: 0; background: #fff; padding-top: 10px; margin-top: 10px; border-top: 1px solid var(--border-color); display: flex; gap: 12px; }
-        .filter-action button { flex: 1; padding: 14px; border-radius: 8px; font-weight: 700; font-size: 15px; border: none; cursor: pointer; }
-        .btn-reset { background: var(--bg-light); color: var(--text-main); border: 1px solid var(--border-color); }
-        .btn-apply { background: var(--primary); color: var(--bg-dark); }
+        /* ================= Header ================= */
+        .site-header { position: sticky; top: 0; z-index: 40; background: rgba(249,247,242,0.94);
+                       backdrop-filter: saturate(1.3) blur(10px); -webkit-backdrop-filter: saturate(1.3) blur(10px);
+                       border-bottom: 1px solid var(--line); }
+        .header-inner { max-width: var(--max-width); margin: 0 auto; height: var(--header-h); padding: 0 var(--gutter);
+                        display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+        .brand { display: flex; flex-direction: column; line-height: 1; cursor: pointer; background: none; border: none; padding: 0; text-align: left; }
+        .brand-name { font-family: var(--serif); font-weight: 600; font-size: 18px; letter-spacing: 2.6px; color: var(--navy); white-space: nowrap; }
+        .brand-sub { font-size: 8.5px; font-weight: 500; letter-spacing: 3.2px; color: var(--muted); margin-top: 6px; white-space: nowrap; }
 
-        .carousel { display: flex; gap: 16px; overflow-x: auto; padding-bottom: 20px; padding-right: 20px; scroll-snap-type: x mandatory; scrollbar-width: none; flex-wrap: nowrap; }
-        .carousel::-webkit-scrollbar { display: none; }
-        .card { min-width: 280px; max-width: 280px; scroll-snap-align: start; background: var(--card-bg); border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border: 1px solid var(--border-color); overflow: hidden; position: relative; display: flex; flex-direction: column; cursor: pointer; }
-        
-        .card-img { height: 180px; position: relative; background: #eee; width: 100%; overflow: hidden; }
-        .main-card-img { width: 100%; height: 100%; object-fit: cover; transition: opacity 0.3s ease; }
-        
-        .slider-arrow { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(0, 0, 0, 0.4); color: #fff; border: none; padding: 8px 12px; cursor: pointer; font-size: 14px; z-index: 10; border-radius: 4px; display: none; }
-        .card:hover .slider-arrow { display: block; }
-        .prev-arr { left: 8px; }
-        .next-arr { right: 8px; }
+        .top-nav { display: none; align-self: stretch; gap: 30px; }
+        .top-nav .nav-link { position: relative; background: none; border: none; padding: 0; font-size: 13px; font-weight: 500;
+                             letter-spacing: 0.3px; color: var(--muted); display: flex; align-items: center; transition: color 0.2s; }
+        .top-nav .nav-link:hover { color: var(--navy); }
+        .top-nav .nav-link.active { color: var(--navy); }
+        .top-nav .nav-link.active::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 1.5px; background: var(--gold); }
+        .top-nav .nav-link.has-items::before { content: ''; position: absolute; top: 50%; right: -9px; margin-top: -9px;
+                                               width: 5px; height: 5px; border-radius: 50%; background: var(--gold); }
 
-        .tag { position: absolute; top: 10px; left: 10px; background: rgba(11, 29, 58, 0.85); color: var(--primary); backdrop-filter: blur(4px); font-size: 10px; font-weight: 700; padding: 4px 10px; border-radius: 6px; text-transform: uppercase; pointer-events: none; z-index: 2; }
-        .tag.completed { background: var(--success); color: #fff; }
-        
-        .save-badge { position: absolute; top: 10px; right: 10px; background: rgba(255,255,255,0.9); border: 1px solid var(--border-color); color: var(--bg-dark); font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 6px; cursor: pointer; transition: 0.2s; z-index: 2; }
-        .save-badge.saved { background: #ff4757; color: #fff; border: none; }
-        .compare-badge { position: absolute; top: 40px; right: 10px; background: rgba(255,255,255,0.9); border: 1px solid var(--border-color); color: var(--bg-dark); font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 6px; cursor: pointer; transition: 0.2s; z-index: 2; }
-        .compare-badge.selected { background: var(--primary); color: var(--bg-dark); border: none; }
-        
-        .card-body { padding: 16px; flex: 1; pointer-events: none; }
-        .card-area { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; margin-bottom: 4px; }
-        .card-title { font-size: 16px; font-weight: 700; color: var(--bg-dark); margin: 0 0 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .card-price { color: var(--primary); font-weight: 700; font-size: 15px; margin: 0; }
-        
-        #mapView { height: calc(100vh - 280px); width: 100%; position: relative; }
-        #map { position: absolute; top: 0; bottom: 0; width: 100%; height: 100%; }
-        .premium-marker { background-color: #C8A96E; width: 20px; height: 20px; border-radius: 50%; border: 3px solid #0B1D3A; box-shadow: 0 4px 8px rgba(0,0,0,0.3); cursor: pointer; transition: transform 0.2s ease; }
-        .premium-marker:hover { transform: scale(1.3); z-index: 10; }
-        /* 概略位置用空心钉，跟精确位置一眼分得出来 */
-        .premium-marker.approx { background-color: transparent; border: 3px dashed #C8A96E;
-                                 box-shadow: 0 2px 6px rgba(0,0,0,0.2); }
-        .map-note { position: absolute; left: 10px; bottom: 10px; right: 10px; z-index: 5;
-                    background: rgba(11, 29, 58, 0.88); color: #fff; font-size: 11px; line-height: 1.5;
-                    padding: 9px 12px; border-radius: 10px; backdrop-filter: blur(6px);
-                    -webkit-backdrop-filter: blur(6px); pointer-events: none; }
-        .map-note b { color: #C8A96E; }
-        .map-note .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%;
-                         background: #C8A96E; border: 2px solid #0B1D3A; margin-right: 4px;
-                         vertical-align: -1px; }
-        .map-note .dot.approx { background: transparent; border: 2px dashed #C8A96E; }
-        .popup-approx { font-size: 10px; color: #C8A96E; font-style: italic; margin-bottom: 8px; }
+        .header-actions { display: flex; align-items: center; gap: 12px; }
+        .avatar-btn { width: 36px; height: 36px; border-radius: 50%; padding: 2px; border: 1px solid var(--line-strong);
+                      background: #fff; overflow: hidden; transition: border-color 0.2s; }
+        .avatar-btn:hover { border-color: var(--gold); }
+        .avatar-btn img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; object-position: top; }
+        .btn-wa-head { display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 15px; border: none; border-radius: 3px;
+                       background: var(--navy); color: var(--gold); font-size: 13px; font-weight: 600; letter-spacing: 0.2px;
+                       transition: background 0.2s; white-space: nowrap; }
+        .btn-wa-head:hover { background: #142b50; }
+        @media (max-width: 359px) {
+            .btn-wa-head span { display: none; }
+            .btn-wa-head { padding: 0 11px; }
+            .brand-name { font-size: 16px; letter-spacing: 2px; }
+        }
 
-        /* ---------- 户型表 + 平面图 ---------- */
-        .layout-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 18px; }
-        .layout-table th { text-align: left; font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px;
-                           color: var(--text-muted); font-weight: 700; padding: 0 10px 8px 0;
-                           border-bottom: 1px solid var(--border-color); }
-        .layout-table th:last-child, .layout-table td:last-child { text-align: right; padding-right: 0; }
-        .layout-table td { padding: 11px 10px 11px 0; border-bottom: 1px solid var(--border-color); }
-        .layout-table tr:last-child td { border-bottom: none; }
-        .layout-type { font-weight: 700; color: var(--bg-dark); }
-        .layout-price { font-weight: 700; color: var(--primary); white-space: nowrap; }
+        /* ================= 首屏顾问介绍（紧凑，不占满屏） ================= */
+        .view-container { width: 100%; max-width: var(--max-width); margin: 0 auto; flex: 1; }
+        .intro { padding: 20px var(--gutter) 16px; }
+        .intro .eyebrow { display: flex; align-items: center; gap: 8px; font-size: 10px; letter-spacing: 1.4px; }
+        .intro .eyebrow::before { content: ''; width: 18px; height: 1px; background: var(--gold); flex-shrink: 0; }
+        .intro-title { font-family: var(--serif); font-weight: 500; font-size: clamp(24px, 6.2vw, 40px); line-height: 1.16;
+                       letter-spacing: -0.3px; color: var(--navy); margin: 10px 0 14px; max-width: 22ch; }
+        .intro-title em { font-style: italic; font-weight: 600; color: var(--navy); }
+        .intro-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 10px 0;
+                       border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font-size: 11.5px; color: var(--muted); }
+        .intro-stat { display: inline-flex; align-items: baseline; gap: 4px; min-width: 0; white-space: nowrap; }
+        .intro-stat .n { font-family: var(--serif); font-size: 13.5px; font-weight: 600; color: var(--navy); line-height: 1.2; }
+        .intro-stat .l { font-size: 10.5px; letter-spacing: 0.4px; color: var(--muted); }
+        .intro-dot { color: var(--gold-deep); font-weight: 600; user-select: none; }
 
-        .plan-strip { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory;
-                      -webkit-overflow-scrolling: touch; padding-bottom: 4px; }
-        .plan-strip img { width: 78%; flex-shrink: 0; scroll-snap-align: start; border-radius: 12px;
-                          border: 1px solid var(--border-color); background: var(--bg-light);
-                          cursor: zoom-in; object-fit: contain; }
-        .plan-hint { font-size: 11px; color: var(--text-muted); margin-top: 8px; }
+        /* ================= 搜索 + 筛选工具条 ================= */
+        .controls-band { padding: 0; }
+        .toolbar { padding: 0 var(--gutter); }
+        .search-row { display: flex; gap: 8px; }
+        .search-field { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 14px;
+                        background: #fff; border: 1px solid var(--line); border-radius: 3px; color: var(--muted); transition: border-color 0.2s; }
+        .search-field:focus-within { border-color: var(--navy); color: var(--navy); }
+        .search-field input { flex: 1; min-width: 0; border: none; background: transparent; font-size: 14px; color: var(--ink); padding: 0; height: 100%; }
+        .search-field input::placeholder { color: #9AA0A8; }
+        .filter-btn { position: relative; width: 44px; height: 44px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+                      background: #fff; border: 1px solid var(--line); border-radius: 3px; color: var(--navy); transition: border-color 0.2s; }
+        .filter-btn:hover { border-color: var(--line-strong); }
+        .filter-btn.has-active { border-color: var(--navy); }
+        .filter-btn.has-active::after { content: ''; position: absolute; top: 7px; right: 7px; width: 7px; height: 7px; border-radius: 50%;
+                                        background: var(--gold); box-shadow: 0 0 0 2px #fff; }
 
-        .detail-header .back-btn { justify-self: start; }
-        .detail-header-pad { justify-self: end; }
-        .detail-header-title { justify-self: center; min-width: 0; max-width: 100%;
-                               font-family: 'Playfair Display', serif; font-weight: 700;
-                               font-size: 15px; letter-spacing: -0.2px; color: var(--primary);
-                               white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .mapboxgl-popup-content { background-color: #0B1D3A; color: #F8F9FA; border-radius: 8px; padding: 15px; box-shadow: 0 10px 20px rgba(0,0,0,0.2); border: 1px solid #C8A96E; min-width: 200px; }
-        .mapboxgl-popup-close-button { color: #C8A96E; font-size: 16px; right: 8px; top: 5px; }
-        .popup-title { font-weight: bold; font-size: 16px; margin-bottom: 5px; color: #C8A96E;}
-        .popup-price { font-size: 14px; font-weight: bold; margin-bottom: 5px;}
-        .popup-desc { font-size: 11px; color: #A0AABF; margin-bottom: 10px;}
-        .popup-btn { font-size: 11px; font-weight: 600; background: #C8A96E; color: #0B1D3A; display: block; text-align: center; padding: 6px 0; border-radius: 4px; cursor:pointer; text-transform: uppercase; }
+        .cat-row { display: flex; gap: 8px; overflow-x: auto; padding: 12px var(--gutter) 4px; scrollbar-width: none; }
+        .cat-row::-webkit-scrollbar { display: none; }
+        .cat-chip { flex-shrink: 0; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); background: transparent;
+                    font-size: 12.5px; font-weight: 500; color: var(--muted); white-space: nowrap; transition: background 0.2s, color 0.2s, border-color 0.2s; }
+        .cat-chip:hover { border-color: var(--line-strong); color: var(--navy); }
+        .cat-chip.active { background: var(--navy); color: var(--ivory); border-color: var(--navy); }
 
-        .empty-state-msg { padding: 0 20px; font-size: 13px; color: var(--text-muted); font-style: italic; }
+        /* 结果列：笔数 + 清除 | 排序 + 列表/地图 */
+        .results-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 12px;
+                       padding: 10px var(--gutter) 16px; }
+        .results-left, .results-right { display: flex; align-items: center; gap: 12px; }
+        .results-count { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; white-space: nowrap; }
+        .clear-btn { display: inline-flex; align-items: center; gap: 4px; background: none; border: none; padding: 4px 0;
+                     font-size: 12px; font-weight: 500; color: var(--navy); border-bottom: 1px solid var(--gold); line-height: 1.2; white-space: nowrap; }
+        .clear-btn .ic { width: 12px; height: 12px; }
+        .sort-select { appearance: none; -webkit-appearance: none; height: 32px; padding: 0 28px 0 10px; border: 1px solid var(--line);
+                       border-radius: 3px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230B1D3A' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 8px center / 14px;
+                       font-size: 12px; font-weight: 500; color: var(--ink); cursor: pointer; }
+        .sort-select:hover { border-color: var(--line-strong); }
+        .search-tabs { display: inline-flex; border: 1px solid var(--line); border-radius: 3px; padding: 2px; background: #fff; flex-shrink: 0; }
+        .search-tabs button { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; border: none; border-radius: 2px;
+                              background: transparent; font-size: 12px; font-weight: 500; color: var(--muted); transition: background 0.2s, color 0.2s; }
+        .search-tabs button .ic { width: 14px; height: 14px; }
+        .search-tabs button.active { background: var(--navy); color: var(--ivory); }
+        @media (max-width: 539px) {
+            .results-right { width: 100%; justify-content: space-between; }
+        }
+        @media (min-width: 540px) {
+            .results-bar { flex-wrap: nowrap; }
+        }
 
-        #compareView, #scheduleView { padding: 20px; background: #fff; min-height: 100%; padding-bottom: 100px; }
-        .compare-table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 13px; table-layout: fixed; }
-        .compare-table th { background: var(--bg-dark); color: var(--primary); padding: 12px; font-family: 'Playfair Display', serif; font-size: 14px; text-align: left; }
-        .compare-table td { padding: 14px 12px; border-bottom: 1px solid var(--border-color); color: var(--text-main); font-weight: 500; word-wrap: break-word; }
-        .compare-table tr:nth-child(even) { background: var(--bg-light); }
-        .compare-label { font-weight: 700; color: var(--bg-dark); text-transform: uppercase; font-size: 11px; width: 30%; }
-        
-        .date-scroller { display: flex; gap: 12px; overflow-x: auto; margin-bottom: 24px; padding-bottom: 10px; scrollbar-width: none; }
-        .date-card { min-width: 70px; border: 1px solid var(--border-color); border-radius: 12px; padding: 12px 10px; text-align: center; cursor: pointer; transition: 0.2s; background: var(--bg-light); }
-        .date-card.selected { background: var(--bg-dark); color: var(--primary); border-color: var(--bg-dark); box-shadow: 0 4px 10px rgba(11, 29, 58, 0.2); }
-        .time-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px; }
-        .time-slot { border: 1px solid var(--border-color); background: var(--bg-light); padding: 14px; border-radius: 8px; text-align: center; font-size: 14px; font-weight: 600; color: var(--bg-dark); cursor: pointer; transition: 0.2s; }
-        .time-slot.selected { background: var(--primary); color: var(--bg-dark); border-color: var(--primary); }
-        .time-slot.disabled { opacity: 0.4; cursor: not-allowed; background: #eaeaea; text-decoration: line-through; }
-        .lead-form input, .lead-form select { width: 100%; padding: 14px; margin-bottom: 12px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 14px; font-family: inherit; background: var(--bg-light); }
+        /* ================= 房源网格 + 画册级卡片 ================= */
+        .listing-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; padding: 0 var(--gutter); }
+        .empty-state-msg { grid-column: 1 / -1; padding: 36px 0; text-align: center; font-family: var(--serif); font-style: italic;
+                           font-size: 15px; color: var(--muted); }
 
-        #profileView { background: var(--bg-light); min-height: 100%; padding-bottom: 100px; }
-        .profile-hero { background: var(--bg-dark); color: #fff; padding: 40px 24px 30px; text-align: center; border-bottom-left-radius: 30px; border-bottom-right-radius: 30px; }
-        .profile-avatar { width: 120px; height: 120px; border-radius: 50%; border: 3px solid var(--primary); object-fit: cover; margin: 0 auto 16px; object-position: top; }
-        .profile-hero h1 { font-family: 'Playfair Display', serif; font-size: 26px; color: var(--primary); margin: 0 0 4px; }
-        .stats-row { display: flex; justify-content: center; gap: 24px; margin-top: 20px; }
-        .stat-box { text-align: center; }
-        .stat-num { font-size: 20px; font-weight: 700; color: var(--primary); font-family: 'Playfair Display', serif; }
-        .stat-label { font-size: 10px; color: #bbb; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 4px; }
-        .profile-section { padding: 24px; background: #fff; margin-top: -10px; border-top-left-radius: 30px; border-top-right-radius: 30px; }
-        .award-row { display: flex; justify-content: space-around; padding: 16px 0; border-bottom: 1px solid var(--border-color); margin-bottom: 16px; }
-        .award-item { text-align: center; font-size: 10px; font-weight: 700; color: var(--bg-dark); width: 30%; }
+        .card { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; position: relative;
+                display: flex; flex-direction: column; cursor: pointer; min-width: 0;
+                transition: border-color 0.3s, box-shadow 0.4s var(--ease); }
+        .card:hover { border-color: var(--line-strong); box-shadow: 0 18px 40px -26px rgba(11,29,58,0.35); }
 
-        .profile-feed-section { margin-top: 20px; padding: 24px; background: var(--bg-light); border-top: 1px solid var(--border-color); }
-        .feed-tabs { display: flex; gap: 20px; margin-bottom: 20px; border-bottom: 1px solid var(--border-color); }
-        .feed-tab { background: none; border: none; font-size: 15px; font-weight: 700; color: var(--text-muted); cursor: pointer; padding-bottom: 10px; position: relative; }
-        .feed-tab.active { color: var(--bg-dark); }
-        .feed-tab.active::after { content: ''; position: absolute; bottom: -1px; left: 0; width: 100%; height: 3px; background: var(--primary); border-radius: 3px 3px 0 0; }
-        
-        .insight-item-card { background: #fff; padding: 20px; border-radius: 12px; margin-bottom: 16px; box-shadow: 0 4px 15px rgba(0,0,0,0.03); border: 1px solid var(--border-color); }
-        .insight-item-card h4 { margin: 8px 0; font-family: 'Playfair Display', serif; color: var(--bg-dark); font-size: 17px; }
-        .insight-item-card p { font-size: 13px; color: var(--text-muted); line-height: 1.5; margin: 0 0 12px; }
-        .badge-news { font-size: 10px; background: var(--primary); color: #fff; padding: 4px 8px; border-radius: 4px; font-weight: 700; letter-spacing: 0.5px; }
-        .insight-item-card small { font-size: 11px; color: #aaa; font-weight: 600; }
+        .card-img { position: relative; aspect-ratio: 16 / 10; background: #EEE9DF; overflow: hidden; }
+        .main-card-img { width: 100%; height: 100%; object-fit: cover; transition: opacity 0.3s ease, transform 0.8s var(--ease); }
+        .card:hover .main-card-img { transform: scale(1.03); }
 
-        .view-section { display: none; animation: fadeIn 0.3s; }
-        .view-section.active { display: block; }
-        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-        .section { padding: 24px 0 10px 20px; }
-        .section-header { display: flex; justify-content: space-between; align-items: center; padding-right: 20px; margin-bottom: 16px; }
-        .section-header h2 { font-family: 'Playfair Display', serif; font-size: 20px; margin: 0; color: var(--bg-dark); }
-        
-        #detailView { background: #fff; position: fixed; top: 0; left: 0; right: 0; margin: 0 auto; width: 100%; max-width: var(--max-width); height: 100vh; overflow-y: auto; z-index: 80; display: none; padding-bottom: 180px; }
-        /* 1fr auto 1fr：两侧永远等宽，中间不管按钮多长都落在正中。
-           原本是 flex + space-between 配一块写死 50px 的空白，左右对不上。 */
-        .detail-header { position: sticky; top: 0; z-index: 85; background: var(--bg-dark); padding: 14px 16px; display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; color: #fff; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
-        .back-btn { display: flex; align-items: center; font-weight: 600; font-size: 14px; color: var(--primary); cursor: pointer; border: none; background: transparent; }
-        .project-hero { position: relative; height: 320px; background: #eee; overflow: hidden; }
-        .project-hero img { width: 100%; height: 100%; object-fit: cover; transition: opacity 0.3s ease; }
-        
-        .detail-slider-btn { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(0,0,0,0.4); color: #fff; border: none; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; font-size: 16px; z-index: 10; display: flex; justify-content: center; align-items: center; transition: 0.2s; }
-        .detail-slider-btn:hover { background: rgba(0,0,0,0.7); }
-        .detail-slider-btn.prev { left: 16px; }
-        .detail-slider-btn.next { right: 16px; }
+        .tag { position: absolute; top: 12px; left: 12px; z-index: 2; display: inline-flex; align-items: center; gap: 6px;
+               background: rgba(255,255,255,0.94); color: var(--navy); font-size: 9.5px; font-weight: 600; letter-spacing: 1.3px;
+               text-transform: uppercase; padding: 5px 9px; border-radius: 2px; pointer-events: none; line-height: 1.2; }
+        .tag::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--gold); }
+        .tag.is-completed::before { background: var(--success); }
 
-        .detail-section { padding: 24px; border-bottom: 1px solid var(--border-color); background: #fff; }
-        .detail-title { font-family: 'Playfair Display', serif; font-size: 24px; color: var(--bg-dark); margin: 0 0 8px; }
-        .detail-location { font-size: 13px; color: var(--text-muted); margin-bottom: 12px; }
-        .detail-price { font-size: 24px; font-weight: 700; color: var(--primary); margin-bottom: 16px; }
-        .details-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; font-size: 13px; }
-        .details-item { display: flex; flex-direction: column; gap: 4px; }
-        .details-item span:first-child { color: var(--text-muted); }
-        .details-item span:last-child { font-weight: 600; color: var(--bg-dark); }
-        .section-title { font-family: 'Playfair Display', serif; font-size: 18px; color: var(--bg-dark); margin: 0 0 16px; border-left: 3px solid var(--primary); padding-left: 8px; }
-        .media-container { width: 100%; border-radius: 12px; overflow: hidden; background: #000; margin-bottom: 16px; position: relative; padding-top: 75%; }
-        .media-container iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
-        .floorplan-img { border: 1px solid var(--border-color); border-radius: 8px; margin-bottom: 16px; overflow: hidden; }
-        .floorplan-img img { width: 100%; }
-        .calc-box { background: var(--bg-light); padding: 20px; border-radius: 12px; border: 1px solid var(--border-color); }
-        .calc-row { margin-bottom: 16px; }
-        .calc-row label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 8px; color: var(--bg-dark); }
-        .calc-row input[type="range"] { width: 100%; accent-color: var(--primary); height: 4px; border-radius: 4px; appearance: none; background: #ddd; outline: none; }
-        .calc-result { font-size: 28px; font-weight: 700; color: var(--primary); text-align: center; margin-top: 10px; }
-        .detail-action-bar { position: fixed; bottom: 85px; left: 0; right: 0; margin: 0 auto; width: 100%; max-width: var(--max-width); background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(8px); padding: 12px 20px; display: flex; gap: 12px; z-index: 85; border-top: 1px solid var(--border-color); box-shadow: 0 -4px 20px rgba(0,0,0,0.08); }
-        .detail-action-bar button { flex: 1; padding: 14px; border-radius: 12px; font-weight: 700; border: none; font-size: 15px; cursor: pointer; }
-        .btn-call { background: var(--bg-light); border: 1px solid var(--bg-dark); color: var(--bg-dark); }
-        .btn-whatsapp { background: var(--bg-dark); color: var(--primary); }
-
-        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; margin: 0 auto; width: 100%; max-width: var(--max-width); background: #fff; display: flex; justify-content: space-around; padding: 10px 0; box-shadow: 0 -5px 20px rgba(0,0,0,0.08); border-top: 1px solid #f0f0f0; z-index: 100; }
-        .nav-item { display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--text-muted); font-size: 10px; font-weight: 600; text-transform: uppercase; cursor: pointer; transition: 0.25s; }
-        .nav-item.active { color: var(--primary); }
-        .nav-icon { font-size: 22px; line-height: 1; }
-        .nav-item.highlight { position: relative; top: -20px; }
-        .nav-item.highlight .nav-icon { background: var(--bg-dark); color: var(--primary); width: 54px; height: 54px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; box-shadow: 0 6px 15px rgba(11, 29, 58, 0.3); border: 4px solid #fff; }
-
-        /* ---------- 以下为后续新增：骨架屏、卡片规格列、图片计数、分享 ---------- */
-
-        /* 资料还在路上时先给形状，而不是一片空白 —— 感知速度差很多 */
-        .skeleton-row { display: flex; gap: 16px; padding: 4px 0; overflow: hidden; }
-        .skeleton-card { min-width: 280px; max-width: 280px; background: var(--card-bg); border-radius: 12px;
-                         border: 1px solid var(--border-color); overflow: hidden; flex-shrink: 0; }
-        .sk { background: linear-gradient(100deg, #ece7dd 30%, #f7f4ee 50%, #ece7dd 70%);
-              background-size: 200% 100%; animation: shimmer 1.5s ease-in-out infinite; }
-        @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
-        .sk-img { height: 180px; width: 100%; }
-        .sk-line { height: 11px; border-radius: 6px; margin: 14px 16px 0; }
-        .sk-line.short { width: 45%; }
-        .sk-line.mid { width: 75%; }
-        .sk-line.price { width: 55%; height: 14px; margin-bottom: 18px; }
-
-        /* 参考做法：价格之后紧接关键规格，别让使用者为了房数面积点进详情 */
-        .card-specs { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; padding-top: 10px;
-                      border-top: 1px solid var(--border-color); font-size: 11px; font-weight: 600;
-                      color: var(--text-muted); }
-        .card-specs span { white-space: nowrap; }
-        .card-specs b { color: var(--bg-dark); font-weight: 700; }
-
-        /* 有几张图要让人看得见，否则不会想去点箭头 */
-        .img-count { position: absolute; bottom: 8px; right: 8px; z-index: 5; padding: 3px 9px;
-                     border-radius: 10px; background: rgba(0,0,0,0.55); color: #fff;
-                     font-size: 11px; font-weight: 600; letter-spacing: 0.3px;
+        .slider-arrow { position: absolute; top: 50%; transform: translateY(-50%); z-index: 3; width: 30px; height: 30px; padding: 0;
+                        border-radius: 50%; border: none; background: rgba(255,255,255,0.9); color: var(--navy);
+                        display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.25s; }
+        .slider-arrow .ic { width: 15px; height: 15px; }
+        .card:hover .slider-arrow, .slider-arrow:focus-visible { opacity: 1; }
+        @media (hover: none) { .slider-arrow { opacity: 0.85; } }
+        .prev-arr { left: 10px; }
+        .next-arr { right: 10px; }
+        .img-count { position: absolute; bottom: 10px; right: 10px; z-index: 2; padding: 3px 8px; border-radius: 2px;
+                     background: rgba(11,29,58,0.55); color: #fff; font-size: 10.5px; font-weight: 500; letter-spacing: 0.6px;
                      backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); pointer-events: none; }
 
-        /* 按下去缩一下，跟 admin 端同一套手感 */
-        .card { transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease; }
-        .card:active { transform: scale(0.975); box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+        .card-body { padding: 16px 18px 18px; display: flex; flex-direction: column; flex: 1; }
+        .card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 32px; }
+        .card-area { font-size: 10.5px; font-weight: 500; letter-spacing: 0.8px; text-transform: uppercase; color: var(--muted);
+                     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+        .card-icons { display: flex; gap: 2px; flex-shrink: 0; margin-right: -6px; }
+        .icon-btn { width: 34px; height: 34px; padding: 0; border-radius: 50%; border: 1px solid transparent; background: transparent;
+                    color: var(--muted); display: flex; align-items: center; justify-content: center; transition: color 0.2s, border-color 0.2s, background 0.2s; }
+        .icon-btn:hover { color: var(--navy); border-color: var(--line); }
+        .icon-btn.active { color: var(--gold-deep); }
+        .icon-btn.active .ic { fill: currentColor; }
+        .icon-btn.compare.active { background: var(--navy); color: var(--gold); border-color: var(--navy); }
+        .icon-btn.compare.active .ic { fill: none; }
 
-        /* 分享做成图示钮，不跟 WhatsApp 这个主要 CTA 抢视觉 */
-        .btn-share { flex: 0 0 52px !important; background: var(--bg-light); color: var(--bg-dark);
-                     border: 1px solid var(--border-color) !important; font-size: 18px !important;
-                     transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
-        .btn-share:active { transform: scale(0.9); }
+        .card-title { font-family: var(--serif); font-weight: 600; font-size: 21px; line-height: 1.22; letter-spacing: -0.2px;
+                      color: var(--navy); margin: 2px 0 14px; overflow-wrap: anywhere;
+                      display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .price-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 12px 0;
+                     border-top: 1px solid var(--line); }
+        .card-price { font-size: 15.5px; font-weight: 600; color: var(--ink); margin: 0; white-space: nowrap; }
+        .card-price small { font-size: 11.5px; font-weight: 400; color: var(--muted); margin-right: 3px; }
+        .card-price.on-request { font-size: 13.5px; font-weight: 500; color: var(--muted); font-style: italic; }
+        .card-psf { font-size: 12px; font-weight: 500; color: var(--muted); white-space: nowrap; }
+        .card-specs { font-size: 12.5px; color: var(--ink); padding-bottom: 12px; border-bottom: 1px solid var(--line);
+                      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .card-specs .sep { color: var(--gold-deep); margin: 0 6px; }
+        .card-note { font-size: 13px; line-height: 1.55; color: var(--muted); margin: 12px 0 0;
+                     display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .card-actions { margin-top: auto; padding-top: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .btn-line, .btn-navy { height: 42px; border-radius: 3px; font-size: 13px; display: inline-flex; align-items: center;
+                               justify-content: center; gap: 7px; white-space: nowrap; transition: background 0.2s, border-color 0.2s, color 0.2s; }
+        .btn-line { background: transparent; border: 1px solid var(--line-strong); color: var(--navy); font-weight: 500; }
+        .btn-line:hover { border-color: var(--navy); }
+        .btn-navy { background: var(--navy); border: 1px solid var(--navy); color: var(--gold); font-weight: 600; }
+        .btn-navy:hover { background: #142b50; }
 
-        .detail-action-bar button { transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
-        .detail-action-bar button:active { transform: scale(0.96); }
+        /* 骨架屏：资料还在路上时先给形状 */
+        .skeleton-card { background: var(--card-bg); border-radius: var(--radius); border: 1px solid var(--line); overflow: hidden; }
+        .sk { background: linear-gradient(100deg, #EEE9DF 30%, #F7F4EE 50%, #EEE9DF 70%);
+              background-size: 200% 100%; animation: shimmer 1.5s ease-in-out infinite; }
+        @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+        .sk-img { aspect-ratio: 16 / 10; width: 100%; }
+        .sk-line { height: 10px; border-radius: 2px; margin: 16px 18px 0; }
+        .sk-line.short { width: 40%; }
+        .sk-line.mid { width: 72%; height: 16px; }
+        .sk-line.price { width: 55%; margin-bottom: 22px; }
+
+        .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 40px var(--gutter) 16px; }
+        .section-head h2 { font-family: var(--serif); font-weight: 500; font-size: 24px; color: var(--navy); margin: 0; }
+        .section-head span { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
+
+        /* ================= 地图 ================= */
+        #mapView { height: min(68svh, 640px); min-height: 380px; margin: 0 var(--gutter); position: relative;
+                   border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: #EEE9DF; }
+        #map { position: absolute; top: 0; bottom: 0; width: 100%; height: 100%; }
+        .premium-marker { background-color: #C8A96E; width: 18px; height: 18px; border-radius: 50%; border: 3px solid #0B1D3A; box-shadow: 0 4px 10px rgba(11,29,58,0.3); cursor: pointer; transition: transform 0.2s ease; }
+        .premium-marker:hover { transform: scale(1.25); z-index: 10; }
+        /* 概略位置用空心钉，跟精确位置一眼分得出来 */
+        .premium-marker.approx { background-color: rgba(255,255,255,0.6); border: 2px dashed #A68A52;
+                                 box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
+        .map-note { position: absolute; left: 10px; bottom: 10px; right: 10px; z-index: 5;
+                    background: rgba(255,255,255,0.95); color: var(--ink); font-size: 11.5px; line-height: 1.55;
+                    padding: 9px 12px; border-radius: 3px; border: 1px solid var(--line);
+                    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); pointer-events: none; }
+        .map-note b { color: var(--navy); }
+        .map-note .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%;
+                         background: #C8A96E; border: 2px solid #0B1D3A; margin-right: 4px; vertical-align: -1px; }
+        .map-note .dot.approx { background: transparent; border: 2px dashed #A68A52; }
+        .mapboxgl-popup-content { background: #fff; color: var(--ink); border-radius: 3px; padding: 16px; box-shadow: 0 16px 36px -16px rgba(11,29,58,0.4);
+                                  border: 1px solid var(--line); min-width: 210px; font-family: var(--sans); }
+        .mapboxgl-popup-close-button { color: var(--muted); font-size: 18px; right: 6px; top: 4px; }
+        .popup-title { font-family: var(--serif); font-weight: 600; font-size: 17px; margin-bottom: 4px; color: var(--navy); padding-right: 14px; }
+        .popup-price { font-size: 13.5px; font-weight: 600; margin-bottom: 4px; color: var(--ink); }
+        .popup-desc { font-size: 11.5px; color: var(--muted); margin-bottom: 10px; }
+        .popup-approx { font-size: 10.5px; color: var(--gold-deep); font-style: italic; margin-bottom: 10px; }
+        .popup-btn { font-size: 11px; font-weight: 600; letter-spacing: 1px; background: var(--navy); color: var(--gold); display: block; text-align: center;
+                     padding: 9px 0; border-radius: 2px; cursor: pointer; text-transform: uppercase; }
+
+        /* ================= 通用内页（Compare / Schedule / Profile） ================= */
+        .view-section { display: none; animation: fadeIn 0.35s var(--ease); }
+        .view-section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .page { max-width: var(--read-width); margin: 0 auto; padding: 30px var(--gutter) 40px; }
+        .page-title { font-family: var(--serif); font-weight: 500; font-size: 30px; line-height: 1.15; color: var(--navy); margin: 10px 0 8px; }
+        .page-lede { font-size: 14px; color: var(--muted); margin: 0 0 26px; max-width: 52ch; }
+        .field-label { display: block; font-size: 10.5px; font-weight: 600; letter-spacing: 1.6px; text-transform: uppercase; color: var(--navy); margin-bottom: 12px; }
+
+        /* Compare */
+        .compare-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+        .compare-table { width: 100%; min-width: 480px; border-collapse: collapse; font-size: 13px; table-layout: fixed; }
+        .compare-table th { background: #fff; color: var(--navy); padding: 16px 14px; font-family: var(--serif); font-weight: 600; font-size: 15px;
+                            text-align: left; border-bottom: 1px solid var(--navy); vertical-align: bottom; line-height: 1.25; }
+        .compare-table th:first-child { font-family: var(--sans); font-size: 10px; font-weight: 600; letter-spacing: 1.4px; text-transform: uppercase; color: var(--muted); }
+        .compare-table td { padding: 13px 14px; border-bottom: 1px solid var(--line); color: var(--ink); font-weight: 400; word-wrap: break-word; vertical-align: top; }
+        .compare-table tr:last-child td { border-bottom: none; }
+        .compare-label { font-weight: 600; color: var(--muted) !important; text-transform: uppercase; font-size: 10px; letter-spacing: 1px; width: 26%; }
+        .empty-compare { padding: 34px 22px; text-align: center; border: 1px dashed var(--line-strong); border-radius: var(--radius);
+                         font-family: var(--serif); font-style: italic; color: var(--muted); font-size: 15px; }
+
+        /* Schedule */
+        .date-scroller { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 28px; padding-bottom: 6px; scrollbar-width: none; }
+        .date-scroller::-webkit-scrollbar { display: none; }
+        .date-card { min-width: 62px; border: 1px solid var(--line); border-radius: 3px; padding: 11px 8px; text-align: center; cursor: pointer;
+                     transition: background 0.2s, border-color 0.2s; background: #fff; flex-shrink: 0; }
+        .date-card:hover { border-color: var(--line-strong); }
+        .date-day { font-size: 10px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
+        .date-num { font-family: var(--serif); font-size: 21px; font-weight: 600; color: var(--navy); margin-top: 2px; }
+        .date-card.selected { background: var(--navy); border-color: var(--navy); }
+        .date-card.selected .date-day { color: var(--gold); }
+        .date-card.selected .date-num { color: #fff; }
+        .time-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 28px; }
+        .time-slot { border: 1px solid var(--line); background: #fff; padding: 14px; border-radius: 3px; text-align: center; font-size: 14px;
+                     font-weight: 500; color: var(--navy); cursor: pointer; transition: background 0.2s, border-color 0.2s; }
+        .time-slot:hover { border-color: var(--line-strong); }
+        .time-slot.selected { background: var(--navy); color: var(--gold); border-color: var(--navy); }
+        .time-slot.disabled { cursor: not-allowed; background: transparent; color: #A9AEB5; text-decoration: line-through; border-style: dashed; }
+        .lead-form { margin-bottom: 22px; border-top: 1px solid var(--line); padding-top: 24px; }
+        .lead-form input, .lead-form select { width: 100%; height: 48px; padding: 0 14px; margin-bottom: 10px; border: 1px solid var(--line);
+                                              border-radius: 3px; font-size: 14px; font-family: inherit; background: #fff; color: var(--ink); appearance: none; -webkit-appearance: none; }
+        .lead-form select { background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230B1D3A' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 12px center / 16px; padding-right: 36px; }
+        .lead-form input:focus, .lead-form select:focus { border-color: var(--navy); }
+        .btn-block { width: 100%; height: 52px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: var(--navy);
+                     color: var(--gold); font-weight: 600; font-size: 14.5px; letter-spacing: 0.3px; border: none; border-radius: 3px; transition: background 0.2s; }
+        .btn-block:hover { background: #142b50; }
+
+        /* Profile */
+        .profile-hero { text-align: center; padding: 40px var(--gutter) 30px; border-bottom: 1px solid var(--line); }
+        .profile-avatar { width: 112px; height: 112px; border-radius: 50%; padding: 4px; border: 1px solid var(--gold); background: #fff;
+                          object-fit: cover; margin: 0 auto 18px; object-position: top; }
+        .profile-hero h1 { font-family: var(--serif); font-weight: 500; font-size: 30px; color: var(--navy); margin: 0 0 8px; line-height: 1.15; }
+        .profile-role { font-size: 10.5px; font-weight: 600; letter-spacing: 2px; color: var(--gold-deep); margin-bottom: 6px; }
+        .profile-company { font-size: 13px; color: var(--muted); }
+        .stats-row { display: flex; justify-content: center; margin: 24px auto 0; max-width: 420px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+        .stat-box { flex: 1; text-align: center; padding: 14px 8px; border-left: 1px solid var(--line); }
+        .stat-box:first-child { border-left: none; }
+        .stat-num { font-size: 22px; font-weight: 600; color: var(--navy); font-family: var(--serif); line-height: 1.2; }
+        .stat-label { font-size: 9.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 1.2px; margin-top: 4px; }
+        .profile-section { padding: 28px var(--gutter); border-bottom: 1px solid var(--line); }
+        .award-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding-bottom: 24px; border-bottom: 1px solid var(--line); margin-bottom: 24px; }
+        .award-item { text-align: center; font-size: 10px; font-weight: 600; letter-spacing: 0.6px; text-transform: uppercase; color: var(--navy); line-height: 1.5; }
+        .award-item .ic { width: 24px; height: 24px; color: var(--gold-deep); margin: 0 auto 8px; }
+        .award-item small { display: block; font-weight: 400; color: var(--muted); letter-spacing: 0.4px; }
+        .profile-section h3 { font-family: var(--serif); font-weight: 500; font-size: 21px; color: var(--navy); margin: 0 0 10px; }
+        .profile-section p { font-size: 14px; line-height: 1.7; color: var(--muted); margin: 0; }
+
+        .profile-feed-section { padding: 24px var(--gutter) 40px; }
+        .feed-tabs { display: flex; gap: 26px; margin-bottom: 22px; border-bottom: 1px solid var(--line); }
+        .feed-tab { display: inline-flex; align-items: center; gap: 7px; background: none; border: none; font-size: 13.5px; font-weight: 500;
+                    color: var(--muted); padding: 0 0 12px; position: relative; }
+        .feed-tab .ic { width: 16px; height: 16px; }
+        .feed-tab.active { color: var(--navy); }
+        .feed-tab.active::after { content: ''; position: absolute; bottom: -1px; left: 0; width: 100%; height: 1.5px; background: var(--gold); }
+
+        .insight-item-card { background: #fff; padding: 22px; border-radius: var(--radius); margin-bottom: 14px; border: 1px solid var(--line); }
+        .insight-item-card h4 { margin: 10px 0 8px; font-family: var(--serif); font-style: italic; font-weight: 600; color: var(--navy); font-size: 18px; line-height: 1.35; }
+        .insight-item-card p { font-size: 13.5px; color: var(--muted); line-height: 1.65; margin: 0 0 14px; }
+        .badge-news { font-size: 9.5px; color: var(--gold-deep); font-weight: 600; letter-spacing: 1.6px; text-transform: uppercase; }
+        .insight-item-card small { font-size: 11px; color: var(--ink); font-weight: 500; letter-spacing: 0.3px; }
+
+        /* 价格洞察：全部由真实房源算出来 */
+        .pulse-strip { display: grid; grid-template-columns: repeat(3, 1fr); margin-bottom: 18px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+        .pulse-cell { padding: 16px 10px; text-align: center; border-left: 1px solid var(--line); }
+        .pulse-cell:first-child { border-left: none; }
+        .pulse-cell .n { font-family: var(--serif); font-size: 19px; font-weight: 600; color: var(--navy); line-height: 1.15; }
+        .pulse-cell .l { font-size: 9.5px; text-transform: uppercase; letter-spacing: 1.1px; font-weight: 500; color: var(--muted); margin-top: 6px; }
+        .insight-block { background: #fff; padding: 22px; border-radius: var(--radius); margin-bottom: 14px; border: 1px solid var(--line); }
+        .insight-block h4 { margin: 0 0 4px; font-family: var(--serif); font-weight: 600; color: var(--navy); font-size: 18px; }
+        .insight-block > small { display: block; font-size: 12px; color: var(--muted); margin-bottom: 18px; }
+        .psf-row { margin-bottom: 16px; }
+        .psf-row:last-child { margin-bottom: 0; }
+        .psf-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 7px; }
+        .psf-name { font-size: 13px; font-weight: 600; color: var(--navy); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .psf-val { font-size: 13px; font-weight: 600; color: var(--ink); white-space: nowrap; }
+        .psf-val.none { color: var(--muted); font-weight: 500; font-size: 11px; font-style: italic; }
+        .psf-track { height: 4px; border-radius: 2px; background: #F1ECE2; overflow: hidden; }
+        .psf-fill { height: 100%; width: 0; border-radius: 2px; background: linear-gradient(90deg, var(--navy), var(--gold));
+                    transition: width 0.9s var(--ease); }
+        .psf-sub { font-size: 11.5px; color: var(--muted); margin-top: 6px; }
+        .status-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+        .status-pill { font-size: 12px; font-weight: 500; padding: 6px 12px; border-radius: 999px; background: #fff; border: 1px solid var(--line); color: var(--navy); }
+        .status-pill b { color: var(--gold-deep); margin-left: 7px; font-weight: 600; }
+
+        /* ================= 详情页 ================= */
+        #detailView { position: fixed; top: 0; left: 0; right: 0; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom)); z-index: 80;
+                      background: var(--ivory); overflow-y: auto; display: none;
+                      opacity: 0; transition: opacity 0.28s ease; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+        #detailView.active { opacity: 1; }
+        .detail-header { position: sticky; top: 0; z-index: 85; background: rgba(255,255,255,0.96); border-bottom: 1px solid var(--line);
+                         backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+        /* 1fr auto 1fr：两侧永远等宽，中间不管按钮多长都落在正中。
+           原本是 flex + space-between 配一块写死 50px 的空白，左右对不上。 */
+        .detail-header-inner { max-width: var(--read-width); margin: 0 auto; height: 56px; padding: 0 12px;
+                               display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; }
+        .back-btn { justify-self: start; display: inline-flex; align-items: center; gap: 4px; font-weight: 500; font-size: 13px; color: var(--navy);
+                    border: none; background: transparent; padding: 8px 6px; }
+        .detail-header-pad { justify-self: end; }
+        .detail-header-title { justify-self: center; min-width: 0; max-width: 100%; font-family: var(--serif); font-weight: 600;
+                               font-size: 15.5px; color: var(--navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .detail-inner { max-width: var(--read-width); margin: 0 auto; background: #fff; min-height: calc(100% - 129px);
+                        padding-bottom: 28px; }
+        .project-hero { position: relative; height: 300px; background: #EEE9DF; overflow: hidden; }
+        .project-hero img { width: 100%; height: 100%; object-fit: cover; transition: opacity 0.3s ease; }
+        .project-hero .tag { top: 16px; left: 16px; }
+        .project-hero .img-count { bottom: 14px; right: 14px; }
+        .detail-slider-btn { position: absolute; top: 50%; transform: translateY(-50%); width: 38px; height: 38px; padding: 0; border-radius: 50%;
+                             border: none; background: rgba(255,255,255,0.9); color: var(--navy); z-index: 10;
+                             display: flex; justify-content: center; align-items: center; transition: background 0.2s; }
+        .detail-slider-btn:hover { background: #fff; }
+        .detail-slider-btn.prev { left: 14px; }
+        .detail-slider-btn.next { right: 14px; }
+
+        .detail-section { padding: 28px var(--gutter); border-bottom: 1px solid var(--line); background: #fff; }
+        .detail-location { font-size: 11px; font-weight: 500; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+        .detail-title { font-family: var(--serif); font-weight: 500; font-size: 30px; line-height: 1.15; letter-spacing: -0.3px; color: var(--navy); margin: 0 0 16px; }
+        .detail-price-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 14px 0;
+                            border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin-bottom: 28px; }
+        .detail-price { font-size: 20px; font-weight: 600; color: var(--ink); }
+        .detail-price.on-request { font-size: 16px; font-weight: 500; font-style: italic; color: var(--muted); }
+        .detail-psf { font-size: 13px; color: var(--muted); white-space: nowrap; }
+        .section-title { display: flex; align-items: center; gap: 14px; font-family: var(--sans); font-size: 10.5px; font-weight: 600;
+                         letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin: 0 0 18px; }
+        .section-title::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+        .details-grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 20px; font-size: 13.5px; }
+        .details-item { display: flex; flex-direction: column; gap: 3px; padding: 12px 0; border-bottom: 1px solid var(--line); min-width: 0; }
+        .details-item span:first-child { color: var(--muted); font-size: 11px; letter-spacing: 0.4px; }
+        .details-item span:last-child { font-weight: 500; color: var(--navy); overflow-wrap: anywhere; }
+        .detail-highlight { font-family: var(--serif); font-style: italic; font-weight: 600; font-size: 19px; line-height: 1.5; color: var(--navy);
+                            margin: 0; padding-left: 16px; border-left: 2px solid var(--gold); }
+        .detail-body-text { font-size: 14.5px; color: #4B5059; line-height: 1.75; margin: 0; white-space: pre-line; }
+        .media-container { width: 100%; border-radius: var(--radius); overflow: hidden; background: #000; position: relative; padding-top: 62%; }
+        .media-container iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
+
+        /* 户型表 + 平面图 */
+        .layout-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 20px; }
+        .layout-table th { text-align: left; font-size: 10px; text-transform: uppercase; letter-spacing: 1px;
+                           color: var(--muted); font-weight: 600; padding: 0 10px 10px 0; border-bottom: 1px solid var(--navy); }
+        .layout-table th:last-child, .layout-table td:last-child { text-align: right; padding-right: 0; }
+        .layout-table td { padding: 12px 10px 12px 0; border-bottom: 1px solid var(--line); }
+        .layout-table tr:last-child td { border-bottom: none; }
+        .layout-type { font-weight: 600; color: var(--navy); }
+        .layout-price { font-weight: 600; color: var(--ink); white-space: nowrap; }
+        .plan-strip { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; padding-bottom: 4px; }
+        .plan-strip img { width: 78%; flex-shrink: 0; scroll-snap-align: start; border-radius: var(--radius);
+                          border: 1px solid var(--line); background: var(--ivory); cursor: zoom-in; object-fit: contain; }
+        .plan-hint { font-size: 11.5px; color: var(--muted); margin-top: 10px; }
+
+        /* 房贷计算器 */
+        .calc-box { background: var(--ivory); padding: 22px; border-radius: var(--radius); border: 1px solid var(--line); }
+        .calc-row { margin-bottom: 18px; }
+        .calc-row label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 500; margin-bottom: 10px; color: var(--muted); }
+        .calc-row label b { color: var(--navy); font-weight: 600; }
+        .calc-row input[type="range"], .price-slider { width: 100%; height: 2px; border-radius: 2px; appearance: none; -webkit-appearance: none;
+                                                       background: var(--line-strong); outline: none; margin: 8px 0; }
+        .calc-row input[type="range"]::-webkit-slider-thumb, .price-slider::-webkit-slider-thumb {
+            appearance: none; -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--navy);
+            border: 3px solid #fff; box-shadow: 0 0 0 1px var(--gold); cursor: pointer; }
+        .calc-row input[type="range"]::-moz-range-thumb, .price-slider::-moz-range-thumb {
+            width: 14px; height: 14px; border-radius: 50%; background: var(--navy); border: 3px solid #fff; box-shadow: 0 0 0 1px var(--gold); cursor: pointer; }
+        .calc-total { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); text-align: center; }
+        .calc-total .eyebrow { letter-spacing: 1.6px; }
+        .calc-result { font-family: var(--serif); font-size: 32px; font-weight: 600; color: var(--navy); margin-top: 4px; }
+
+        .detail-action-bar { position: sticky; bottom: 0; margin: 0 auto; width: 100%;
+                             max-width: var(--read-width); background: rgba(255,255,255,0.97); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+                             padding: 12px 16px; display: flex; gap: 10px; z-index: 85; border-top: 1px solid var(--line); }
+        .detail-action-bar button, .detail-action-bar a { flex: 1; height: 48px; border-radius: 3px; font-weight: 600; font-size: 14px; display: inline-flex;
+                                    align-items: center; justify-content: center; gap: 8px; transition: background 0.2s, border-color 0.2s; }
+        .btn-share { flex: 0 0 48px !important; background: #fff; color: var(--navy); border: 1px solid var(--line-strong); }
+        .btn-share:hover { border-color: var(--navy); }
+        .btn-call { background: #fff; border: 1px solid var(--line-strong); color: var(--navy); font-weight: 500 !important; }
+        .btn-call:hover { border-color: var(--navy); }
+        .btn-whatsapp { background: var(--navy); color: var(--gold); border: 1px solid var(--navy); }
+        .btn-whatsapp:hover { background: #142b50; }
+
+        /* ================= 筛选面板 ================= */
+        .modal-overlay { position: fixed; inset: 0; background: rgba(11,29,58,0.38); z-index: 200; display: none; opacity: 0; transition: opacity 0.3s; }
+        .modal-overlay.active { display: block; opacity: 1; }
+        .filter-sheet { position: fixed; bottom: -100%; left: 0; right: 0; margin: 0 auto; width: 100%; max-width: 560px; background: #fff;
+                        border-radius: 10px 10px 0 0; padding: 24px 22px calc(16px + env(safe-area-inset-bottom)); z-index: 201;
+                        transition: bottom 0.35s var(--ease); max-height: 86vh; overflow-y: auto; }
+        .filter-sheet.active { bottom: 0; }
+        .filter-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .filter-header h3 { font-family: var(--serif); font-weight: 500; font-size: 22px; margin: 0; color: var(--navy); }
+        .close-btn { width: 36px; height: 36px; padding: 0; display: flex; align-items: center; justify-content: center; color: var(--muted);
+                     border: 1px solid var(--line); border-radius: 50%; background: none; }
+        .close-btn:hover { color: var(--navy); border-color: var(--line-strong); }
+        .search-input-wrap { display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 14px; border: 1px solid var(--line);
+                             border-radius: 3px; color: var(--muted); margin-bottom: 22px; }
+        .search-input-wrap:focus-within { border-color: var(--navy); }
+        .search-input-wrap input { flex: 1; min-width: 0; border: none; background: transparent; font-size: 14px; color: var(--ink); height: 100%; }
+        .filter-group { margin-bottom: 22px; }
+        .filter-group > label { display: block; font-size: 10.5px; font-weight: 600; letter-spacing: 1.6px; color: var(--navy); margin-bottom: 12px; text-transform: uppercase; }
+        .price-range-labels { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+        .price-range-labels b { color: var(--navy); font-size: 13px; font-weight: 600; }
+        .chip-container { display: flex; flex-wrap: wrap; gap: 8px; }
+        .chip { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: #fff; font-size: 13px; font-weight: 500;
+                color: var(--muted); cursor: pointer; transition: background 0.2s, color 0.2s, border-color 0.2s; user-select: none; }
+        .chip:hover { border-color: var(--line-strong); color: var(--navy); }
+        .chip.selected { background: var(--navy); color: var(--ivory); border-color: var(--navy); }
+        .filter-action { position: sticky; bottom: calc(-16px - env(safe-area-inset-bottom)); background: #fff; padding: 14px 0 4px; margin-top: 6px;
+                         border-top: 1px solid var(--line); display: flex; gap: 10px; }
+        .filter-action button { flex: 1; height: 48px; border-radius: 3px; font-weight: 600; font-size: 14px; }
+        .btn-reset { background: #fff; color: var(--navy); border: 1px solid var(--line-strong); }
+        .btn-apply { background: var(--navy); color: var(--gold); border: 1px solid var(--navy); }
+
+        /* ================= 底部导航（手机） ================= */
+        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; width: 100%; background: rgba(255,255,255,0.97);
+                      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); display: flex; border-top: 1px solid var(--line);
+                      padding-bottom: env(safe-area-inset-bottom); z-index: 100; }
+        .nav-item { flex: 1; height: var(--nav-h); position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+                    gap: 5px; background: none; border: none; padding: 0; color: var(--muted); font-size: 9.5px; font-weight: 500;
+                    letter-spacing: 1px; text-transform: uppercase; transition: color 0.2s; }
+        .nav-item .ic { width: 21px; height: 21px; }
+        .nav-item.active { color: var(--navy); }
+        .nav-item.active::before { content: ''; position: absolute; top: -1px; left: 32%; right: 32%; height: 1.5px; background: var(--gold); }
+        .nav-icon-wrap { position: relative; }
+        .nav-item.has-items .nav-icon-wrap::after { content: ''; position: absolute; top: -1px; right: -4px; width: 6px; height: 6px;
+                                                    border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 2px #fff; }
+
+        /* ================= Footer ================= */
+        .site-footer { max-width: var(--max-width); width: 100%; margin: 48px auto 0; padding: 22px var(--gutter) 26px; border-top: 1px solid var(--line);
+                       display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 20px; font-size: 11.5px; color: var(--muted); }
+        .site-footer b { font-family: var(--serif); font-weight: 600; color: var(--navy); letter-spacing: 1.4px; font-size: 12.5px; }
+
+        /* ================= 平板 / 桌面 ================= */
+        @media (min-width: 768px) {
+            :root { --gutter: 32px; }
+            .app-container { padding-bottom: 0; }
+            .bottom-nav { display: none; }
+            .top-nav { display: flex; }
+            .header-inner { height: 70px; }
+            .intro { padding: 48px var(--gutter) 28px; display: grid; grid-template-columns: 1.25fr 1fr; column-gap: 48px; align-items: end; }
+            .intro .eyebrow { grid-column: 1 / -1; font-size: 10.5px; letter-spacing: 2px; }
+            .intro-title { font-size: clamp(32px, 3.6vw, 44px); max-width: 18ch; margin: 16px 0 0; }
+            .intro-stats { align-self: end; flex-wrap: nowrap; gap: 0; padding: 0; }
+            .intro-stat { flex: 1; display: flex; flex-direction: column; gap: 3px; padding: 12px 0 12px 18px; border-left: 1px solid var(--line); }
+            .intro-stat:first-child { border-left: none; padding-left: 0; }
+            .intro-stat .n { font-size: 21px; }
+            .intro-stat .l { font-size: 9.5px; letter-spacing: 1.2px; text-transform: uppercase; }
+            .intro-dot { display: none; }
+            .listing-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 24px; }
+            .page { padding-top: 44px; }
+            .page-title { font-size: 36px; }
+            .time-grid { grid-template-columns: repeat(4, 1fr); }
+            #profileView { max-width: var(--read-width); margin: 0 auto; }
+            #detailView { bottom: 0; }
+            .project-hero { height: 470px; }
+            .detail-inner { border-left: 1px solid var(--line); border-right: 1px solid var(--line); min-height: calc(100% - 133px); padding-bottom: 36px; }
+            .detail-section { padding: 36px 48px; }
+            .detail-title { font-size: 38px; }
+            .details-grid { grid-template-columns: repeat(3, 1fr); column-gap: 28px; }
+            .plan-strip img { width: 46%; }
+            .detail-action-bar { border-left: 1px solid var(--line); border-right: 1px solid var(--line); padding: 14px 48px; }
+            .filter-sheet { border-radius: 8px 8px 0 0; }
+        }
+        @media (min-width: 900px) {
+            .controls-band { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 8px var(--gutter) 4px; }
+            .controls-band .toolbar { flex: 1; max-width: 480px; padding: 0; }
+            .controls-band .cat-row { padding: 0; }
+        }
+        @media (min-width: 1080px) {
+            .listing-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 26px; }
+        }
 
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
         }
-
-        /* ---------- 价格洞察：全部由真实房源算出来 ---------- */
-        .pulse-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; }
-        .pulse-cell { background: var(--bg-dark); border-radius: 12px; padding: 14px 10px; text-align: center; }
-        .pulse-cell .n { font-family: 'Playfair Display', serif; font-size: 19px; font-weight: 700;
-                         color: var(--primary); line-height: 1.15; }
-        .pulse-cell .l { font-size: 9px; text-transform: uppercase; letter-spacing: 0.6px; font-weight: 600;
-                         color: rgba(255,255,255,0.55); margin-top: 6px; }
-
-        .insight-block { background: #fff; padding: 20px; border-radius: 12px; margin-bottom: 16px;
-                         box-shadow: 0 4px 15px rgba(0,0,0,0.03); border: 1px solid var(--border-color); }
-        .insight-block h4 { margin: 0 0 4px; font-family: 'Playfair Display', serif;
-                            color: var(--bg-dark); font-size: 17px; }
-        .insight-block > small { display: block; font-size: 11px; color: var(--text-muted); margin-bottom: 16px; }
-
-        .psf-row { margin-bottom: 15px; }
-        .psf-row:last-child { margin-bottom: 0; }
-        .psf-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 6px; }
-        .psf-name { font-size: 13px; font-weight: 700; color: var(--bg-dark); overflow: hidden;
-                    text-overflow: ellipsis; white-space: nowrap; }
-        .psf-val { font-size: 13px; font-weight: 700; color: var(--primary); white-space: nowrap; }
-        .psf-val.none { color: var(--text-muted); font-weight: 600; font-size: 11px; font-style: italic; }
-        .psf-track { height: 8px; border-radius: 4px; background: var(--bg-light);
-                     border: 1px solid var(--border-color); overflow: hidden; }
-        .psf-fill { height: 100%; width: 0; border-radius: 4px;
-                    background: linear-gradient(90deg, var(--bg-dark), var(--primary));
-                    transition: width 0.9s cubic-bezier(0.22, 1, 0.36, 1); }
-        .psf-sub { font-size: 11px; color: var(--text-muted); margin-top: 5px; }
-
-        .status-pills { display: flex; flex-wrap: wrap; gap: 8px; }
-        .status-pill { font-size: 12px; font-weight: 600; padding: 7px 13px; border-radius: 20px;
-                       background: var(--bg-light); border: 1px solid var(--border-color); color: var(--bg-dark); }
-        .status-pill b { color: var(--primary); margin-left: 7px; }
-
-        /* ================= 版面重整 ================= */
-
-        /* 横向轨道会把房源藏到屏幕外 —— 2 张卡就有 241px 看不到，
-           而且只有 1 张卡时是一条滚不动的滚动条。改成整宽直式堆叠。 */
-        .carousel { display: flex; flex-direction: column; gap: 14px; overflow: visible;
-                    padding: 0 20px 4px; scroll-snap-type: none; }
-        .card { min-width: 0; max-width: none; width: 100%; border-radius: 16px;
-                box-shadow: 0 2px 10px rgba(11,29,58,0.06); }
-        .card-img { height: 210px; }
-        .card-body { padding: 16px 18px 18px; }
-        .card-title { font-family: 'Playfair Display', serif; font-size: 19px; letter-spacing: -0.2px;
-                      white-space: normal; }
-        .card-area { letter-spacing: 0.6px; }
-
-        /* 价格与每尺价并排 —— psf 是马来西亚看房最实际的比较基准 */
-        .price-row { display: flex; align-items: baseline; justify-content: space-between;
-                     gap: 10px; margin-top: 8px; }
-        .card-price { font-size: 17px; margin: 0; }
-        .card-psf { font-size: 12px; font-weight: 700; color: var(--text-muted); white-space: nowrap; }
-
-        .section { padding: 20px 0 6px; }
-        .section-header { padding: 0 20px; margin-bottom: 12px; }
-        .section-header h2 { font-size: 19px; }
-
-        /* 搜索压成一行：原本还有一条价格滑杆和一组分页，吃掉 200px 的首屏。
-           滑杆搬进筛选面板，分页搬到结果列。 */
-        .search-module { padding: 14px 20px 16px; }
-        .search-bar { margin-bottom: 0; }
-
-        /* 分类列：取代原本 Completed / Hot Selling 的硬切分 */
-        .cat-row { display: flex; gap: 8px; overflow-x: auto; padding: 14px 20px 12px;
-                   scrollbar-width: none; background: var(--bg-light); }
-        .cat-row::-webkit-scrollbar { display: none; }
-        .cat-chip { flex-shrink: 0; padding: 9px 16px; border-radius: 20px; border: 1px solid var(--border-color);
-                    background: #fff; font-size: 13px; font-weight: 600; color: var(--text-muted);
-                    cursor: pointer; white-space: nowrap; font-family: inherit;
-                    transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1), background 0.2s, color 0.2s; }
-        .cat-chip:active { transform: scale(0.94); }
-        .cat-chip.active { background: var(--bg-dark); color: var(--primary); border-color: var(--bg-dark); }
-
-        /* 结果列：几笔结果 + 列表/地图切换 */
-        .results-bar { display: flex; align-items: center; justify-content: space-between;
-                       padding: 4px 20px 0; }
-        .results-count { font-size: 12px; font-weight: 700; color: var(--text-muted);
-                         text-transform: uppercase; letter-spacing: 0.6px; }
-        .search-tabs { display: inline-flex; background: #ece7dd; border-radius: 9px; padding: 3px;
-                       margin: 0; overflow: visible; width: auto; }
-        .search-tabs button { flex: 0 0 auto; padding: 6px 14px; border-radius: 7px; font-size: 12px;
-                              border: none; background: transparent; color: var(--text-muted); }
-        .search-tabs button:first-child { border-right: none; }
-        .search-tabs button.active { background: #fff; color: var(--bg-dark); border-bottom: none;
-                                     box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
     </style>
 </head>
 <body>
 
+    <!-- 细线图示集：所有图示都从这里 <use>，笔画 1.5px，跟着文字颜色走 -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+        <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.4-4.4"/></symbol>
+        <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+        <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6.5 3.5h11v17L12 16.5l-5.5 4z"/></symbol>
+        <symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 4v16M8 20h8M5 7h14M5 7l-2.8 6.2a2.9 2.9 0 0 0 5.6 0zM19 7l-2.8 6.2a2.9 2.9 0 0 0 5.6 0z"/></symbol>
+        <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20.5 11.6a8.4 8.4 0 0 1-12.4 7.4L3.5 20.5 5 16.2a8.4 8.4 0 1 1 15.5-4.6z"/><path d="M9 10.5h6M9 13.5h3.5"/></symbol>
+        <symbol id="i-building" viewBox="0 0 24 24"><path d="M5 20.5V5.5L13 3v17.5M13 8.5l6 2v10M3 20.5h18M8.5 8h1.5M8.5 11.5h1.5M8.5 15h1.5M16 13.5h.5M16 16.5h.5"/></symbol>
+        <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="1.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+        <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.4-3.6 4.2-5.5 7.5-5.5s6.1 1.9 7.5 5.5"/></symbol>
+        <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20h16M7 16.5v-5M12 16.5v-9M17 16.5V10"/></symbol>
+        <symbol id="i-quote" viewBox="0 0 24 24"><path d="M4 5.5h16v11H9.5L5 20v-3.5H4z"/></symbol>
+        <symbol id="i-left" viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></symbol>
+        <symbol id="i-right" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></symbol>
+        <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V4M8 7.5 12 3.5l4 4M5 12.5v7h14v-7"/></symbol>
+        <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6.2 3.5h3l1.6 4.4-2 1.3a10.5 10.5 0 0 0 6 6l1.3-2 4.4 1.6v3a1.7 1.7 0 0 1-1.8 1.7A16 16 0 0 1 4.5 5.3a1.7 1.7 0 0 1 1.7-1.8z"/></symbol>
+        <symbol id="i-close" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+        <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6.5h11M9 12h11M9 17.5h11M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01"/></symbol>
+        <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4.5 3.5 6.5v13L9 17.5l6 2 5.5-2v-13L15 6.5zM9 4.5v13M15 6.5v13"/></symbol>
+        <symbol id="i-award" viewBox="0 0 24 24"><circle cx="12" cy="9" r="5.5"/><path d="m8.8 13.6-1.3 6.9L12 18l4.5 2.5-1.3-6.9"/></symbol>
+    </svg>
+
     <div id="toast-container"></div>
 
     <div class="app-container">
-        <header id="mainHeader">
-            <div class="brand">KAREEN.</div>
-            <div class="agent-profile" onclick="switchNav('profile', document.getElementById('nav-profile'))">
-                <div class="agent-info"><span>Kareen Loke</span><span>REN 72111</span></div>
-                <img src="image.png" alt="Agent" onerror="this.src='https://placehold.co/400x400/0B1D3A/C8A96E?text=Kareen+Loke'">
+        <header id="mainHeader" class="site-header">
+            <div class="header-inner">
+                <button class="brand" onclick="switchNav('search')" aria-label="Kareen Loke Property Advisory — home">
+                    <span class="brand-name">KAREEN LOKE</span>
+                    <span class="brand-sub">PROPERTY ADVISORY</span>
+                </button>
+
+                <nav class="top-nav" aria-label="Primary">
+                    <button class="nav-link active" data-nav="search" onclick="switchNav('search')">Projects</button>
+                    <button class="nav-link" data-nav="compare" onclick="switchNav('compare')">Compare</button>
+                    <button class="nav-link" data-nav="schedule" onclick="switchNav('schedule')">Schedule</button>
+                    <button class="nav-link" data-nav="profile" onclick="switchNav('profile')">Profile</button>
+                </nav>
+
+                <div class="header-actions">
+                    <button class="avatar-btn" onclick="switchNav('profile')" aria-label="About Kareen Loke">
+                        <img src="image.png" alt="Kareen Loke" onerror="this.onerror=null;this.src='https://placehold.co/400x400/0B1D3A/C8A96E?text=KL'">
+                    </button>
+                    <a class="btn-wa-head" href="https://wa.me/60126501692?text=Hi%20Kareen%2C%20I%27d%20like%20some%20advice%20on%20Malaysia%20properties." target="_blank" rel="noopener" aria-label="Chat with Kareen on WhatsApp">
+                        <svg class="ic ic-sm" aria-hidden="true"><use href="#i-chat"/></svg><span>WhatsApp</span>
+                    </a>
+                </div>
             </div>
         </header>
 
-        <div class="search-module" id="globalSearch">
-            <div class="search-bar">
-                <div class="search-input-wrap">
-                    <input type="text" id="searchInput" placeholder="Search Puchong, TRX..." onkeyup="applyAllFilters()">
-                    <button onclick="applyAllFilters()">🔍</button>
-                </div>
-                <div class="filter-btn" onclick="openFilter()">⎈</div>
-            </div>
-        </div>
-
-        <div class="view-container">
+        <main class="view-container">
             <div id="searchView" class="view-section active">
-                <div class="cat-row" id="catRow">
-                    <button class="cat-chip active" data-status="Any" onclick="pickCategory(this)">All</button>
-                    <button class="cat-chip" data-status="Launching Soon" onclick="pickCategory(this)">New Launch</button>
-                    <button class="cat-chip" data-status="Ready 2025" onclick="pickCategory(this)">Ready soon</button>
-                    <button class="cat-chip" data-status="Completed" onclick="pickCategory(this)">Completed</button>
+                <section class="intro" aria-label="Introduction">
+                    <div class="eyebrow">Kuala Lumpur — Selangor — Private Advisory</div>
+                    <h1 class="intro-title">Curated Malaysia properties for <em>long-term value.</em></h1>
+                    <div class="intro-stats">
+                        <div class="intro-stat"><span class="n">5+</span><span class="l">Years Advisory</span></div>
+                        <span class="intro-dot" aria-hidden="true">·</span>
+                        <div class="intro-stat"><span class="n">120+</span><span class="l">Asset Matches</span></div>
+                        <span class="intro-dot" aria-hidden="true">·</span>
+                        <div class="intro-stat"><span class="n">REN 72111</span><span class="l">Licensed Negotiator</span></div>
+                    </div>
+                </section>
+
+                <div class="controls-band">
+                    <div class="toolbar" id="globalSearch">
+                        <div class="search-row">
+                            <label class="search-field">
+                                <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
+                                <input type="text" id="searchInput" placeholder="Search Puchong, TRX, Mont Kiara…" oninput="onMainSearchInput(this.value)" aria-label="Search projects or areas">
+                            </label>
+                            <button class="filter-btn" id="filterBtn" onclick="openFilter()" aria-label="Open filters">
+                                <svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="cat-row" id="catRow">
+                        <button class="cat-chip active" data-status="Any" onclick="pickCategory(this)">All</button>
+                        <button class="cat-chip" data-status="Launching Soon" onclick="pickCategory(this)">New Launch</button>
+                        <button class="cat-chip" data-status="Ready 2025" onclick="pickCategory(this)">Ready soon</button>
+                        <button class="cat-chip" data-status="Completed" onclick="pickCategory(this)">Completed</button>
+                    </div>
                 </div>
 
                 <!-- 这一列必须留在 #listView 外面：切到地图时 #listView 会被隐藏，
                      切换钮跟着一起消失的话就回不了列表了 -->
                 <div class="results-bar">
-                    <span class="results-count" id="resultsCount">&nbsp;</span>
-                    <div class="search-tabs">
-                        <button id="tab-list-btn" class="active" onclick="switchInnerSearch('list', this)">List</button>
-                        <button id="tab-map-btn" onclick="switchInnerSearch('map', this)">Map</button>
+                    <div class="results-left">
+                        <span class="results-count" id="resultsCount">&nbsp;</span>
+                        <button class="clear-btn" id="clearFiltersBtn" onclick="resetAllFilters()" hidden>
+                            <svg class="ic" aria-hidden="true"><use href="#i-close"/></svg>Clear
+                        </button>
+                    </div>
+                    <div class="results-right">
+                        <select class="sort-select" id="sortSelect" onchange="setSort(this.value)" aria-label="Sort projects">
+                            <option value="featured">Sort: Featured</option>
+                            <option value="price-asc">Price: Low to High</option>
+                            <option value="price-desc">Price: High to Low</option>
+                            <option value="psf-asc">PSF: Low to High</option>
+                        </select>
+                        <div class="search-tabs" role="group" aria-label="View mode">
+                            <button id="tab-list-btn" class="active" onclick="switchInnerSearch('list', this)"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg>List</button>
+                            <button id="tab-map-btn" onclick="switchInnerSearch('map', this)"><svg class="ic" aria-hidden="true"><use href="#i-map"/></svg>Map</button>
+                        </div>
                     </div>
                 </div>
 
                 <div id="listView">
-
-                    <div class="section" style="padding-top: 14px;">
-                        <div class="carousel" id="listingsList">
-                            <div class="empty-state-msg">Fetching cloud data...</div>
-                        </div>
+                    <div class="listing-grid" id="listingsList">
+                        <div class="empty-state-msg">Fetching cloud data…</div>
                     </div>
 
-                    <div class="section" id="savedSection" style="display: none; padding-bottom: 20px;">
-                        <div class="section-header"><h2>Saved</h2></div>
-                        <div class="carousel" id="savedList"></div>
+                    <div id="savedSection" style="display: none;">
+                        <div class="section-head"><h2>Saved</h2><span id="savedCount"></span></div>
+                        <div class="listing-grid" id="savedList"></div>
                     </div>
                 </div>
-                
+
                 <div id="mapView" style="display:none;">
                     <div id="map"></div>
                     <div class="map-note" id="mapNote"></div>
@@ -442,44 +708,50 @@
             </div>
 
             <div id="compareView" class="view-section">
-                <h2 style="font-family: 'Playfair Display', serif; color: var(--bg-dark); margin: 0 0 4px;">Compare Matrix</h2>
-                <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 20px;">Select up to 3 properties from the list to analyze side-by-side.</p>
-                <div id="compareContainer">
-                    <div class="empty-compare">No properties selected. Go back to search and click "+ Compare" on a property card.</div>
+                <div class="page">
+                    <div class="eyebrow">Side by side</div>
+                    <h2 class="page-title">Compare Matrix</h2>
+                    <p class="page-lede">Select up to 3 properties from the list to analyse side by side.</p>
+                    <div id="compareContainer">
+                        <div class="empty-compare">No properties selected yet. Tap the compare icon on any project card.</div>
+                    </div>
                 </div>
             </div>
 
             <div id="scheduleView" class="view-section">
-                <h2 style="font-family: 'Playfair Display', serif; color: var(--bg-dark); margin-top: 0;">Schedule a Viewing</h2>
-                <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 24px;">Synchronize with Kareen's real-time availability calendar.</p>
-                <label id="calendarMonthLabel" style="font-size: 13px; font-weight: 700; color: var(--bg-dark); margin-bottom: 12px; display: block;">Select Date</label>
-                <div class="date-scroller" id="dateScroller"></div>
-                
-                <label style="font-size: 13px; font-weight: 700; color: var(--bg-dark); margin-bottom: 12px; display: block;">Available Sessions</label>
-                <div class="time-grid" id="timeGrid">
-                    <div class="time-slot" data-time="10:00 AM" onclick="selectTimeSlot(this)">10:00 AM</div>
-                    <div class="time-slot" data-time="12:00 PM" onclick="selectTimeSlot(this)">12:00 PM</div>
-                    <div class="time-slot" data-time="02:00 PM" onclick="selectTimeSlot(this)">02:00 PM</div>
-                    <div class="time-slot" data-time="04:00 PM" onclick="selectTimeSlot(this)">04:00 PM</div>
-                </div>
+                <div class="page">
+                    <div class="eyebrow">Private viewing</div>
+                    <h2 class="page-title">Schedule a Viewing</h2>
+                    <p class="page-lede">Synchronised with Kareen's real-time availability calendar.</p>
+                    <label id="calendarMonthLabel" class="field-label">Select Date</label>
+                    <div class="date-scroller" id="dateScroller"></div>
 
-                <div class="lead-form" style="margin-bottom: 24px; border-top: 1px solid var(--border-color); padding-top: 20px;">
-                    <label style="font-size: 13px; font-weight: 700; color: var(--bg-dark); margin-bottom: 12px; display: block;">Your Viewing Setup</label>
-                    <select id="scheduledProperty" required>
-                        <option value="">-- Select a saved property to view --</option>
-                    </select>
-                    <input type="text" id="clientName" placeholder="Full Name" required>
-                    <input type="tel" id="clientPhone" placeholder="Phone Number (e.g., 0123456789)" required>
+                    <label class="field-label">Available Sessions</label>
+                    <div class="time-grid" id="timeGrid">
+                        <div class="time-slot" data-time="10:00 AM" onclick="selectTimeSlot(this)">10:00 AM</div>
+                        <div class="time-slot" data-time="12:00 PM" onclick="selectTimeSlot(this)">12:00 PM</div>
+                        <div class="time-slot" data-time="02:00 PM" onclick="selectTimeSlot(this)">02:00 PM</div>
+                        <div class="time-slot" data-time="04:00 PM" onclick="selectTimeSlot(this)">04:00 PM</div>
+                    </div>
+
+                    <div class="lead-form">
+                        <label class="field-label">Your Viewing Setup</label>
+                        <select id="scheduledProperty" required>
+                            <option value="">-- Select a saved property to view --</option>
+                        </select>
+                        <input type="text" id="clientName" placeholder="Full Name" required>
+                        <input type="tel" id="clientPhone" placeholder="Phone Number (e.g., 0123456789)" required>
+                    </div>
+                    <button class="btn-block" onclick="confirmBooking()">Lock Slot &amp; Notify Agent</button>
                 </div>
-                <button onclick="confirmBooking()" style="width: 100%; padding: 16px; background: var(--bg-dark); color: var(--primary); font-weight: 700; font-size: 16px; border: none; border-radius: 12px; cursor: pointer;">Lock Slot & Notify Agent</button>
             </div>
 
             <div id="profileView" class="view-section">
                 <div class="profile-hero">
-                    <img src="image.png" alt="Kareen Loke" class="profile-avatar" onerror="this.src='https://placehold.co/400x400/0B1D3A/C8A96E?text=Kareen+Loke'">
+                    <img src="image.png" alt="Kareen Loke" class="profile-avatar" onerror="this.onerror=null;this.src='https://placehold.co/400x400/0B1D3A/C8A96E?text=Kareen+Loke'">
                     <h1>Kareen Loke 陆嘉欣</h1>
-                    <div style="font-size: 12px; font-weight: 600; letter-spacing: 1px; margin-bottom: 8px;">TEAM LEADER (REN 72111)</div>
-                    <div style="font-size: 13px; opacity: 0.8;">Knight World Realty (M) Sdn Bhd</div>
+                    <div class="profile-role">TEAM LEADER · REN 72111</div>
+                    <div class="profile-company">Knight World Realty (M) Sdn Bhd</div>
                     <div class="stats-row">
                         <div class="stat-box"><div class="stat-num">5+</div><div class="stat-label">Years Exp</div></div>
                         <div class="stat-box"><div class="stat-num">120+</div><div class="stat-label">Asset Matches</div></div>
@@ -488,132 +760,147 @@
                 </div>
                 <div class="profile-section">
                     <div class="award-row">
-                        <div class="award-item"><br>100 Top Brands<br>Award 2021</div>
-                        <div class="award-item"><br>Honesty Enterprise<br>Award 2023</div>
-                        <div class="award-item"><br>Property Excellence<br>Award 2023</div>
+                        <div class="award-item"><svg class="ic" aria-hidden="true"><use href="#i-award"/></svg>100 Top Brands<small>Award 2021</small></div>
+                        <div class="award-item"><svg class="ic" aria-hidden="true"><use href="#i-award"/></svg>Honesty Enterprise<small>Award 2023</small></div>
+                        <div class="award-item"><svg class="ic" aria-hidden="true"><use href="#i-award"/></svg>Property Excellence<small>Award 2023</small></div>
                     </div>
-                    <h3 style="font-family: 'Playfair Display', serif; color: var(--bg-dark); margin-bottom: 10px;">Executive Portfolio</h3>
-                    <p style="font-size: 14px; line-height: 1.6; color: var(--text-muted); margin-bottom: 10px;">Specializing in premium tier Kuala Lumpur developments, international portfolio diversification strategies, MM2H structure executions, and bespoke high-density corporate consultation assets.</p>
+                    <h3>Executive Portfolio</h3>
+                    <p>Specializing in premium tier Kuala Lumpur developments, international portfolio diversification strategies, MM2H structure executions, and bespoke high-density corporate consultation assets.</p>
                 </div>
 
                 <div class="profile-feed-section">
                     <div class="feed-tabs">
-                        <button class="feed-tab active" onclick="switchFeed('insights', this)">📊 Price Insights</button>
-                        <button class="feed-tab" onclick="switchFeed('reviews', this)">💬 Client Reviews</button>
+                        <button class="feed-tab active" onclick="switchFeed('insights', this)"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg>Price Insights</button>
+                        <button class="feed-tab" onclick="switchFeed('reviews', this)"><svg class="ic" aria-hidden="true"><use href="#i-quote"/></svg>Client Reviews</button>
                     </div>
-                    
+
                     <div id="feedContent" class="feed-content-wrapper"></div>
                 </div>
-
             </div>
-        </div>
+        </main>
+
+        <footer class="site-footer">
+            <span><b>KAREEN LOKE</b> &nbsp;·&nbsp; Property Advisory</span>
+            <span>REN 72111 · Knight World Realty (M) Sdn Bhd</span>
+        </footer>
 
         <div id="detailView">
             <div class="detail-header">
-                <button class="back-btn" onclick="closeDetailView()">← Back</button>
-                <div class="detail-header-title" id="detail-header-title">Property</div>
-                <span class="detail-header-pad" aria-hidden="true"></span>
-            </div>
-            
-            <div class="project-hero">
-                <div class="tag" style="top: 16px; left: 16px;" id="detail-tag">Details</div>
-                <button class="detail-slider-btn prev" onclick="changeDetailImage(-1)">❮</button>
-                <img src="" alt="Property Data Image" id="detail-img" data-images="" data-current="0" onerror="this.src='https://placehold.co/800x600/0B1D3A/C8A96E?text=KAREEN+PREMIUM+ASSET'">
-                <button class="detail-slider-btn next" onclick="changeDetailImage(1)">❯</button>
-            </div>
-            
-            <div class="detail-section">
-                <h1 class="detail-title" id="detail-title">Project Title</h1>
-                <div class="detail-location" id="detail-location">Location</div>
-                <div class="detail-price" id="detail-price">RM 0</div>
-                
-                <h2 class="section-title">Property Basics</h2>
-                <div class="details-grid">
-                    <div class="details-item"><span>Property Classification</span><span id="detail-type">Residential</span></div>
-                    <div class="details-item"><span>Bedrooms Scheme</span><span id="detail-beds">2 - 3 Beds</span></div>
-                    <div class="details-item"><span>Bathrooms</span><span id="detail-baths">—</span></div>
-                    <div class="details-item"><span>Tenure Framework</span><span id="detail-tenure">Freehold</span></div>
-                    <div class="details-item"><span>Size / Capacity</span><span id="detail-size">Low Density</span></div>
+                <div class="detail-header-inner">
+                    <button class="back-btn" onclick="closeDetailView()"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg>Back</button>
+                    <div class="detail-header-title" id="detail-header-title">Property</div>
+                    <span class="detail-header-pad" aria-hidden="true"></span>
                 </div>
             </div>
-            
-            <div class="detail-section" id="detail-highlight-section" style="display:none; padding-top: 0;">
-                <h2 class="section-title">Core Highlight</h2>
-                <p id="detail-highlight" style="font-size: 15px; color: var(--primary); font-weight: 700; line-height: 1.6; margin: 0;"></p>
-            </div>
 
-            <div class="detail-section" id="detail-desc-section" style="display:none; padding-top: 0;">
-                <h2 class="section-title">Property Description</h2>
-                <p id="detail-description" style="font-size: 14px; color: var(--text-muted); line-height: 1.6; margin: 0; white-space: pre-line;"></p>
-            </div>
-
-            <div class="detail-section" id="detail-facilities-section" style="display:none; padding-top: 0;">
-                <h2 class="section-title">Exclusive Facilities</h2>
-                <p id="detail-facilities" style="font-size: 14px; color: var(--bg-dark); font-weight: 500; line-height: 1.6; margin: 0;"></p>
-            </div>
-
-            <div class="detail-section" id="detail-amenities-section" style="display:none; padding-top: 0;">
-                <h2 class="section-title">Nearby Amenities</h2>
-                <div id="detail-amenities" style="font-size: 13px; color: var(--text-muted); line-height: 1.6; margin: 0; display: flex; flex-direction: column; gap: 8px;"></div>
-            </div>
-            <div id="detail-vr-section" class="detail-section">
-                <h2 class="section-title">Virtual Projection Space (3D VR)</h2>
-                <div class="media-container">
-                    <iframe id="detail-vr" src="" allowfullscreen allow="xr-spatial-tracking"></iframe>
+            <div class="detail-inner">
+                <div class="project-hero">
+                    <div class="tag" id="detail-tag">Details</div>
+                    <button class="detail-slider-btn prev" onclick="changeDetailImage(-1)" aria-label="Previous image"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
+                    <img src="" alt="Property Data Image" id="detail-img" data-images="" data-current="0" onerror="this.src='https://placehold.co/800x600/0B1D3A/C8A96E?text=KAREEN+PREMIUM+ASSET'">
+                    <button class="detail-slider-btn next" onclick="changeDetailImage(1)" aria-label="Next image"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+                    <div class="img-count" id="detail-img-count" style="display:none;"></div>
                 </div>
-            </div>
-            <div class="detail-section" id="detail-layouts-section">
-                <h2 class="section-title">Floor Layouts</h2>
-                <div id="detail-layout-table"></div>
-                <div id="detail-plan-strip"></div>
-            </div>
-            <div class="detail-section" style="background: var(--bg-light);">
-                <h2 class="section-title">Mortgage Engine</h2>
-                <div class="calc-box">
-                    <div class="calc-row">
-                        <label><span>Purchase Capital (RM)</span> <b id="valPrice">550,000</b></label>
-                        <input type="range" id="sliderPrice" min="300000" max="2000000" step="10000" value="550000" oninput="calculateMortgage()">
+
+                <div class="detail-section">
+                    <div class="detail-location" id="detail-location">Location</div>
+                    <h1 class="detail-title" id="detail-title">Project Title</h1>
+                    <div class="detail-price-row">
+                        <div class="detail-price" id="detail-price">RM 0</div>
+                        <div class="detail-psf" id="detail-psf"></div>
                     </div>
-                    <div class="calc-row">
-                        <label><span>Down Payment (10%)</span> <b id="valDown">55,000</b></label>
-                    </div>
-                    <div class="calc-row">
-                        <label><span>Years</span> <b id="valTenure">35</b></label>
-                        <input type="range" id="sliderTenure" min="10" max="35" step="1" value="35" oninput="calculateMortgage()">
-                    </div>
-                    <div class="calc-row">
-                        <label><span>Interest (%)</span> <b id="valInterest">4.0</b></label>
-                        <input type="range" id="sliderInterest" min="2.5" max="6.0" step="0.1" value="4.0" oninput="calculateMortgage()">
-                    </div>
-                    <div style="margin-top: 20px; text-align: center;">
-                        <div style="font-size: 12px; color: var(--text-muted);">Calculated Monthly</div>
-                        <div class="calc-result">RM <span id="valMonthly">2,191</span></div>
+
+                    <h2 class="section-title">Property Basics</h2>
+                    <div class="details-grid">
+                        <div class="details-item"><span>Property Classification</span><span id="detail-type">Residential</span></div>
+                        <div class="details-item"><span>Bedrooms Scheme</span><span id="detail-beds">2 - 3 Beds</span></div>
+                        <div class="details-item"><span>Bathrooms</span><span id="detail-baths">—</span></div>
+                        <div class="details-item"><span>Tenure Framework</span><span id="detail-tenure">Freehold</span></div>
+                        <div class="details-item"><span>Size / Capacity</span><span id="detail-size">Low Density</span></div>
                     </div>
                 </div>
+
+                <div class="detail-section" id="detail-highlight-section" style="display:none;">
+                    <h2 class="section-title">Core Highlight</h2>
+                    <p id="detail-highlight" class="detail-highlight"></p>
+                </div>
+
+                <div class="detail-section" id="detail-desc-section" style="display:none;">
+                    <h2 class="section-title">Property Description</h2>
+                    <p id="detail-description" class="detail-body-text"></p>
+                </div>
+
+                <div class="detail-section" id="detail-facilities-section" style="display:none;">
+                    <h2 class="section-title">Exclusive Facilities</h2>
+                    <p id="detail-facilities" class="detail-body-text" style="color: var(--navy);"></p>
+                </div>
+
+                <div class="detail-section" id="detail-amenities-section" style="display:none;">
+                    <h2 class="section-title">Nearby Amenities</h2>
+                    <div id="detail-amenities" style="font-size: 13.5px; color: var(--text-muted); line-height: 1.65; margin: 0; display: flex; flex-direction: column; gap: 10px;"></div>
+                </div>
+                <div id="detail-vr-section" class="detail-section">
+                    <h2 class="section-title">Virtual Tour (3D VR)</h2>
+                    <div class="media-container">
+                        <iframe id="detail-vr" src="" allowfullscreen allow="xr-spatial-tracking"></iframe>
+                    </div>
+                </div>
+                <div class="detail-section" id="detail-layouts-section">
+                    <h2 class="section-title">Floor Layouts</h2>
+                    <div id="detail-layout-table"></div>
+                    <div id="detail-plan-strip"></div>
+                </div>
+                <div class="detail-section">
+                    <h2 class="section-title">Mortgage Estimate</h2>
+                    <div class="calc-box">
+                        <div class="calc-row">
+                            <label><span>Purchase Price (RM)</span> <b id="valPrice">550,000</b></label>
+                            <input type="range" id="sliderPrice" min="300000" max="2000000" step="10000" value="550000" oninput="calculateMortgage()">
+                        </div>
+                        <div class="calc-row">
+                            <label><span>Down Payment (10%)</span> <b id="valDown">55,000</b></label>
+                        </div>
+                        <div class="calc-row">
+                            <label><span>Years</span> <b id="valTenure">35</b></label>
+                            <input type="range" id="sliderTenure" min="10" max="35" step="1" value="35" oninput="calculateMortgage()">
+                        </div>
+                        <div class="calc-row">
+                            <label><span>Interest (%)</span> <b id="valInterest">4.0</b></label>
+                            <input type="range" id="sliderInterest" min="2.5" max="6.0" step="0.1" value="4.0" oninput="calculateMortgage()">
+                        </div>
+                        <div class="calc-total">
+                            <div class="eyebrow">Estimated Monthly</div>
+                            <div class="calc-result">RM <span id="valMonthly">2,191</span></div>
+                        </div>
+                    </div>
+                </div>
             </div>
+
             <div class="detail-action-bar">
-                <button class="btn-share" onclick="shareProperty()" aria-label="Share this property" title="Share">&#8593;</button>
-                <button class="btn-call" onclick="window.location.href='tel:+60126501692'">Direct Call</button>
-                <button class="btn-whatsapp" onclick="window.open('https://wa.me/60126501692', '_blank')">WhatsApp</button>
+                <button class="btn-share" onclick="shareProperty()" aria-label="Share this property" title="Share"><svg class="ic" aria-hidden="true"><use href="#i-share"/></svg></button>
+                <button class="btn-call" onclick="window.location.href='tel:+60126501692'"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-phone"/></svg>Call</button>
+                <!-- 原本是写死的 wa.me 链接，客户点了 Kareen 不知道在问哪一套；openDetailView 时会动态更新 href -->
+                <a class="btn-whatsapp" id="detail-whatsapp" href="https://wa.me/60126501692" target="_blank" rel="noopener"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-chat"/></svg>WhatsApp</a>
             </div>
         </div>
 
         <div class="modal-overlay" id="modalOverlay" onclick="closeFilter()"></div>
-        <div class="filter-sheet" id="filterSheet">
+        <div class="filter-sheet" id="filterSheet" role="dialog" aria-label="Filters">
             <div class="filter-header">
-                <h3>Advanced Matrix</h3>
-                <button class="close-btn" onclick="closeFilter()">×</button>
+                <h3>Refine Search</h3>
+                <button class="close-btn" onclick="closeFilter()" aria-label="Close filters"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
             </div>
-            <div class="search-input-wrap" style="margin-bottom: 20px; border: 1px solid var(--border-color);">
-                <input type="text" id="modalSearchInput" placeholder="Quick keyword search..." onkeyup="syncSearches(this.value)">
-            </div>
+            <label class="search-input-wrap">
+                <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
+                <input type="text" id="modalSearchInput" placeholder="Quick keyword search…" oninput="syncSearches(this.value)">
+            </label>
             <div class="filter-group">
                 <label>Max Budget</label>
-                <div class="price-range-labels" style="color: var(--text-muted);">
+                <div class="price-range-labels">
                     <span>Up to</span>
-                    <span><b id="priceLabel" style="color: var(--bg-dark);">RM 5.0M+</b></span>
+                    <span><b id="priceLabel">RM 5.0M+</b></span>
                 </div>
-                <input type="range" id="priceSlider" class="price-slider" min="100000" max="5000000" step="50000" value="5000000" oninput="updatePriceSlider(this.value)" style="background: var(--border-color);">
+                <input type="range" id="priceSlider" class="price-slider" min="100000" max="5000000" step="50000" value="5000000" oninput="updatePriceSlider(this.value)">
             </div>
             <div class="filter-group">
                 <label>Property Status</label>
@@ -625,7 +912,7 @@
                 </div>
             </div>
             <div class="filter-group">
-                <label>Tenure Framework</label>
+                <label>Tenure</label>
                 <div class="chip-container" id="filter-tenure">
                     <div class="chip selected" data-value="Any">Any</div>
                     <div class="chip" data-value="Freehold">Freehold</div>
@@ -633,7 +920,7 @@
                 </div>
             </div>
             <div class="filter-group">
-                <label>Property Subcategory</label>
+                <label>Property Type</label>
                 <div class="chip-container" id="filter-type">
                     <div class="chip selected" data-value="Any">Any</div>
                     <div class="chip" data-value="Residential">Residential</div>
@@ -642,7 +929,7 @@
                 </div>
             </div>
             <div class="filter-group">
-                <label>Bedrooms Configuration</label>
+                <label>Bedrooms</label>
                 <div class="chip-container" id="filter-rooms">
                     <div class="chip selected" data-value="Any">Any Layout</div>
                     <div class="chip" data-value="1">1 Bed</div>
@@ -652,20 +939,17 @@
             </div>
             <div class="filter-action">
                 <button class="btn-reset" onclick="resetAllFilters()">Reset</button>
-                <button class="btn-apply" onclick="applyFilterSheetAndClose()">Apply Setup</button>
+                <button class="btn-apply" onclick="applyFilterSheetAndClose()">Show Results</button>
             </div>
         </div>
 
-        <div class="bottom-nav" id="bottomNav">
-            <a class="nav-item active" id="nav-search" onclick="switchNav('search', this)"><span class="nav-icon">🔍</span><span>Search</span></a>
-            <a class="nav-item" id="nav-compare" onclick="switchNav('compare', this)"><span class="nav-icon">⚖️</span><span>Compare</span></a>
-            <a href="https://wa.me/60126501692" target="_blank" class="nav-item highlight">
-                <div class="nav-icon"><span style="position: absolute; top: 0; right: 0; background: var(--accent); color: #fff; font-size: 9px; padding: 2px 5px; border-radius: 10px; font-weight: 700; border: 2px solid #fff;">1</span>💬</div>
-                <span style="color: var(--bg-dark);">Agent</span>
-            </a>
-            <a class="nav-item" id="nav-schedule" onclick="switchNav('schedule', this)"><span class="nav-icon">📅</span><span>Schedule</span></a>
-            <a class="nav-item" id="nav-profile" onclick="switchNav('profile', this)"><span class="nav-icon">👤</span><span>Profile</span></a>
-        </div>
+        <!-- 手机底栏：四个平级入口，不再有中间悬浮大圆钮和假的「1」角标 -->
+        <nav class="bottom-nav" id="bottomNav" aria-label="Primary">
+            <button class="nav-item active" id="nav-search" data-nav="search" onclick="switchNav('search')"><span class="nav-icon-wrap"><svg class="ic" aria-hidden="true"><use href="#i-building"/></svg></span><span>Projects</span></button>
+            <button class="nav-item" id="nav-compare" data-nav="compare" onclick="switchNav('compare')"><span class="nav-icon-wrap"><svg class="ic" aria-hidden="true"><use href="#i-scale"/></svg></span><span>Compare</span></button>
+            <button class="nav-item" id="nav-schedule" data-nav="schedule" onclick="switchNav('schedule')"><span class="nav-icon-wrap"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg></span><span>Schedule</span></button>
+            <button class="nav-item" id="nav-profile" data-nav="profile" onclick="switchNav('profile')"><span class="nav-icon-wrap"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg></span><span>Profile</span></button>
+        </nav>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -678,9 +962,14 @@
         let compareListIds = [];
         let savedListIds = [];
         let currentBookingDate = "";
+        let currentSort = 'featured';
+        let currentDetailId = null;
+        let detailPushedHistory = false;
         
         let mapboxMap = null;
         let mapMarkers = [];
+
+        const WHATSAPP_NUMBER = '60126501692';
 
         function showToast(msg) {
             const container = document.getElementById('toast-container');
@@ -712,6 +1001,8 @@
         }
 
         function initMapbox() {
+            // Mapbox 脚本没载到（离线、被挡）时不要让整页的初始化跟着崩掉
+            if (typeof mapboxgl === 'undefined') { console.warn('Mapbox GL not available'); return; }
             mapboxgl.accessToken = 'pk.eyJ1Ijoia3Jpc2xva2UiLCJhIjoiY21xMTQ4eXBuMDcxYTJyczdib3c0cWkyZSJ9._8hUTQ1gWo9_2LkqIkHqjw';
             mapboxMap = new mapboxgl.Map({
                 container: 'map', 
@@ -796,13 +1087,13 @@
                 const el = document.createElement('div');
                 el.className = 'premium-marker' + (isApprox ? ' approx' : '');
 
-                const priceDisplay = asset.price ? 'RM ' + parseInt(asset.price).toLocaleString() : 'Price TBA';
+                const priceDisplay = parseInt(asset.price || 0) > 0 ? 'From RM ' + parseInt(asset.price).toLocaleString() : 'Price list on request';
                 const popupHTML = `
                     <div class="popup-title">${esc(asset.title)}</div>
                     <div class="popup-price">${priceDisplay}</div>
                     <div class="popup-desc">${esc(asset.location || '')} | ${esc(asset.property_type || 'Residential')}</div>
                     ${isApprox ? '<div class="popup-approx">Approximate area &middot; exact address on request</div>' : ''}
-                    <div class="popup-btn" onclick="openDetailView('${asset.id}')">View Full Details</div>
+                    <div class="popup-btn" onclick="openDetailView('${esc(asset.id)}')">View Project</div>
                 `;
 
                 const marker = new mapboxgl.Marker(el)
@@ -899,6 +1190,95 @@
             if (n >= 1000000) return 'RM' + (n / 1000000).toFixed(n % 1000000 === 0 ? 0 : 1) + 'm';
             if (n >= 1000) return 'RM' + Math.round(n / 1000) + 'k';
             return 'RM' + n;
+        }
+
+        // ==========================================
+        // 卡片 / 详情共用的显示格式
+        // ==========================================
+
+        // 资料库里的状态值是给筛选用的（"Ready 2025"），对客户显示跟首页分类钮同一套说法
+        const STATUS_LABELS = { 'Launching Soon': 'New Launch', 'Ready 2025': 'Ready soon', 'Completed': 'Completed' };
+        function statusLabel(status) {
+            const s = String(status || '').trim();
+            return STATUS_LABELS[s] || s || 'Available';
+        }
+
+        // 价格为空或 0 时不能显示「From RM 0」—— 那看起来像资料坏了
+        function priceText(asset) {
+            const price = parseInt(asset && asset.price || 0);
+            return price > 0 ? 'From RM ' + price.toLocaleString() : 'Price list on request';
+        }
+
+        // bedrooms 是自由输入（"2 - 3 Beds"、"3"、"2-3 Bedrooms, 2 Bathrooms"），统一成「2–3 Beds」
+        function bedsLabel(raw) {
+            const head = String(raw || '').split(',')[0].trim();
+            if (!head) return '';
+            const nums = (head.match(/\d+/g) || []).map(Number).filter(n => n >= 1 && n <= 9);
+            if (!nums.length) return head.length <= 18 ? head : '';
+            const lo = Math.min(...nums), hi = Math.max(...nums);
+            return lo === hi ? lo + (lo > 1 ? ' Beds' : ' Bed') : lo + '–' + hi + ' Beds';
+        }
+
+        function sizeLabel(raw) {
+            const range = parseSqftRange(raw);
+            if (range) {
+                return range.min === range.max
+                    ? range.min.toLocaleString() + ' sqft'
+                    : range.min.toLocaleString() + '–' + range.max.toLocaleString() + ' sqft';
+            }
+            // admin 那边是自由输入，资料里常常已经带了单位，直接补一个会变成「sqft sqft」
+            const size = String(raw || '').trim();
+            if (!size) return '';
+            return /sq\.?\s*ft|sqft/i.test(size) ? size : size + ' sqft';
+        }
+
+        // ---------- WhatsApp：每个入口都带上下文，Kareen 一看就知道客户在问哪一套 ----------
+        function openWhatsAppText(text) {
+            window.open('https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(text), '_blank', 'noopener');
+        }
+
+        function propertyLink(asset) {
+            // /p/<uuid> 会给 WhatsApp 爬虫一张带照片的预览卡，真人点开再转去 /#property/<id>
+            const id = String(asset.id || '');
+            const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+            return location.origin + (isUuid ? '/p/' + id : '/#property/' + encodeURIComponent(id));
+        }
+
+        function waMessageFor(asset) {
+            const title = asset.title || 'this project';
+            const ctx = [];
+            if (asset.location) ctx.push(asset.location);
+            const price = parseInt(asset.price || 0);
+            if (price > 0) ctx.push('from RM ' + price.toLocaleString());
+            let msg = "Hi Kareen, I'd like the price list & floor plan for " + title + (ctx.length ? ' (' + ctx.join(', ') + ')' : '') + '.';
+            if (asset.id != null && /^https?:/.test(location.origin)) msg += '\n' + propertyLink(asset);
+            return msg;
+        }
+
+        function waUrlFor(asset) {
+            if (!asset) return 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent("Hi Kareen, I'd like some advice on Malaysia properties.");
+            return 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(waMessageFor(asset));
+        }
+
+        function findAsset(id) {
+            return globalPropertiesRegistry.find(p => String(p.id) === String(id));
+        }
+
+        function openWhatsAppFor(event, id) {
+            if (event) event.stopPropagation();
+            const asset = findAsset(id);
+            if (!asset) { openAdvisorChat(); return; }
+            openWhatsAppText(waMessageFor(asset));
+        }
+
+        function whatsAppCurrentProperty() {
+            const asset = currentDetailId != null ? findAsset(currentDetailId) : null;
+            if (!asset) { openAdvisorChat(); return; }
+            openWhatsAppText(waMessageFor(asset));
+        }
+
+        function openAdvisorChat() {
+            openWhatsAppText("Hi Kareen, I'd like some advice on Malaysia properties.");
         }
 
         function renderPriceInsights() {
@@ -1013,16 +1393,16 @@
             const content = document.getElementById('feedContent');
             content.innerHTML = `
                 <div class="insight-item-card">
-                    <span class="badge-news" style="background: var(--success);">5-STAR REVIEW</span>
+                    <span class="badge-news">5-Star Review</span>
                     <h4>"Kareen is incredibly professional &amp; insightful!"</h4>
                     <p>She helped us secure a below-market-value unit at Mont Kiara. Her insights on the MRT3 alignment and local tenant demographics were spot on. Highly recommend her portfolio management services.</p>
-                    <small>From: Mr. Tan (Overseas Investor)</small>
+                    <small>Mr. Tan — Overseas Investor</small>
                 </div>
                 <div class="insight-item-card">
-                    <span class="badge-news" style="background: var(--success);">5-STAR REVIEW</span>
+                    <span class="badge-news">5-Star Review</span>
                     <h4>"Flawless execution for MM2H"</h4>
                     <p>Found my dream retirement home through Kareen. The VR viewing feature saved me multiple flights to KL. The entire transaction was smooth and fully transparent.</p>
-                    <small>From: Sarah W. (Expat)</small>
+                    <small>Sarah W. — Expat</small>
                 </div>
             `;
         }
@@ -1103,16 +1483,56 @@
                 return textOrDistMatch && costMatch && statMatch && tenureMatch && typeMatch && roomMatch;
             });
 
-            renderActiveCardsToDOM(processedResults);
+            const sortedResults = sortRecords(processedResults);
+
+            renderActiveCardsToDOM(sortedResults);
             renderSavedCardsToDOM();
             syncCategoryChips();
-            updateMapData(processedResults);
+            updateMapData(sortedResults);
+
+            // 有任何条件在生效：筛选钮亮金点 + 出现「× Clear」
+            const isActive = textQuery !== '' || maxBudget < 5000000 || selStatus !== 'Any'
+                || selTenure !== 'Any' || selType !== 'Any' || selRooms !== 'Any';
+            document.getElementById('filterBtn').classList.toggle('has-active', isActive);
+            document.getElementById('clearFiltersBtn').hidden = !isActive;
+            updateCompareIndicator();
+        }
+
+        // ---------- 排序 ----------
+        // 没有价格 / 没有面积的房源永远排在最后：它们不是「最便宜」，只是资料不全。
+        // Array.prototype.sort 是稳定排序，同值时保留资料库原本的顺序（Featured）。
+        function cmpMissingLast(va, vb, dir) {
+            const na = !(va > 0), nb = !(vb > 0);
+            if (na && nb) return 0;
+            if (na) return 1;
+            if (nb) return -1;
+            return dir * (va - vb);
+        }
+
+        function sortRecords(records) {
+            const list = records.slice();
+            const priceOf = a => parseInt(a.price || 0) || 0;
+            if (currentSort === 'price-asc') list.sort((a, b) => cmpMissingLast(priceOf(a), priceOf(b), 1));
+            else if (currentSort === 'price-desc') list.sort((a, b) => cmpMissingLast(priceOf(a), priceOf(b), -1));
+            else if (currentSort === 'psf-asc') list.sort((a, b) => cmpMissingLast(psfOf(a) || 0, psfOf(b) || 0, 1));
+            return list;
+        }
+
+        function setSort(value) {
+            currentSort = value || 'featured';
+            applyAllFilters();
+        }
+
+        function updateCompareIndicator() {
+            const has = compareListIds.length > 0;
+            document.querySelectorAll('[data-nav="compare"]').forEach(el => el.classList.toggle('has-items', has));
         }
 
         function toggleSave(event, id) {
             event.stopPropagation();
-            if (savedListIds.includes(id)) { savedListIds = savedListIds.filter(v => v !== id); } 
-            else { savedListIds.push(id); }
+            const key = String(id);
+            if (savedListIds.some(v => String(v) === key)) { savedListIds = savedListIds.filter(v => String(v) !== key); }
+            else { savedListIds.push(key); }
             applyAllFilters();
             updateScheduleDropdown();
         }
@@ -1128,21 +1548,21 @@
         const CARD_FALLBACK = 'https://placehold.co/600x400/0B1D3A/C8A96E?text=KAREEN+PREMIUM+ASSET';
         const CARD_ERROR = 'https://placehold.co/600x400/0B1D3A/C8A96E?text=IMAGE+ERROR';
 
+        const icon = (name, cls) => `<svg class="ic${cls ? ' ' + cls : ''}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+
         // 原本这段 markup 在两个地方各写一份，改动一边就会忘另一边。合并成一个。
+        // 固定 7 层骨架：主图 → 地域 → 标题 → 价格/每尺价 → 规格 → 两行短评 → 双按钮。
+        // 图片上只留一个状态标签；Save / Compare 搬进内容区，不再压在照片上。
         function buildPropertyCard(asset, opts) {
             opts = opts || {};
+            const idKey = String(asset.id);
+            const id = esc(idKey);
             const price = parseInt(asset.price || 0);
             const status = asset.status || 'Active Launched';
+            const isCompleted = status.includes('Completed');
 
-            const tagStyle = opts.savedList
-                ? 'background: var(--success); color: #fff;'
-                : (status.includes('Completed')
-                    ? 'background: var(--success); color: #fff;'
-                    : 'background: rgba(11, 29, 58, 0.85); color: var(--primary);');
-            const tagText = opts.savedList ? 'Saved' : status;
-
-            const isSaved = savedListIds.includes(asset.id);
-            const isCompared = compareListIds.includes(asset.id);
+            const isSaved = savedListIds.some(v => String(v) === idKey);
+            const isCompared = compareListIds.some(v => String(v) === idKey);
 
             // psf 是这个市场最实际的比较基准，让人在清单上就能比
             const psf = psfOf(asset);
@@ -1150,56 +1570,64 @@
             const safeImage = images[0] || CARD_FALLBACK;
             const galleryData = images.length ? images.join(',') : safeImage;
 
-            // 关键规格放在价格底下，让人不用点进去就能筛掉不合适的
-            const specs = [];
-            if (asset.bedrooms) specs.push('<span><b>' + esc(asset.bedrooms) + '</b></span>');
-            if (asset.bathrooms) specs.push('<span><b>' + esc(asset.bathrooms) + '</b></span>');
-            if (asset.size_sqft) {
-                // admin 那边是自由输入，资料里常常已经带了单位，
-                // 直接补一个就会变成「764 – 1,163 sqft sqft」
-                const size = String(asset.size_sqft).trim();
-                const withUnit = /sqs*.?s*ft|sqft/i.test(size) ? size : size + ' sqft';
-                specs.push('<span><b>' + esc(withUnit) + '</b></span>');
-            }
-            if (asset.tenure) specs.push('<span>' + esc(asset.tenure) + '</span>');
+            // 关键规格用中圆点串成一行，让人不用点进去就能筛掉不合适的
+            const specs = [asset.tenure, bedsLabel(asset.bedrooms), sizeLabel(asset.size_sqft)]
+                .map(s => String(s || '').trim()).filter(Boolean);
+            if (!specs.length) specs.push(String(asset.property_type || 'Residential').trim());
+
+            const note = String(asset.property_highlight || '').trim() || String(asset.description || '').trim();
+            const title = esc(asset.title);
+            const waHref = esc(waUrlFor(asset));
 
             return `
-                <div class="card" onclick="openDetailView('${asset.id}')">
+                <article class="card" onclick="openDetailView('${id}')">
                     <div class="card-img">
-                        <span class="tag" style="${tagStyle}">${esc(tagText)}</span>
-                        <div class="save-badge ${isSaved ? 'saved' : ''}" onclick="toggleSave(event, '${asset.id}')">${isSaved ? 'Saved' : 'Save'}</div>
-                        <div class="compare-badge ${isCompared ? 'selected' : ''}" onclick="toggleCompare(event, '${asset.id}')">${isCompared ? 'Compared' : '+ Compare'}</div>
-
-                        <button class="slider-arrow prev-arr" onclick="changeCardImage(event, this, -1)">&#10094;</button>
+                        <span class="tag${isCompleted ? ' is-completed' : ''}">${esc(statusLabel(status))}</span>
+                        ${images.length > 1 ? `<button class="slider-arrow prev-arr" onclick="changeCardImage(event, this, -1)" aria-label="Previous image">${icon('left')}</button>` : ''}
                         <img class="main-card-img" src="${esc(safeImage)}" data-images="${esc(galleryData)}" data-current="0"
-                             alt="${esc(asset.title)}" loading="lazy" decoding="async"
+                             alt="${title}" loading="lazy" decoding="async"
                              onerror="this.onerror=null;this.src='${CARD_ERROR}'">
-                        <button class="slider-arrow next-arr" onclick="changeCardImage(event, this, 1)">&#10095;</button>
+                        ${images.length > 1 ? `<button class="slider-arrow next-arr" onclick="changeCardImage(event, this, 1)" aria-label="Next image">${icon('right')}</button>` : ''}
                         ${images.length > 1 ? `<div class="img-count">1 / ${images.length}</div>` : ''}
                     </div>
                     <div class="card-body">
-                        <div class="card-area">${esc(asset.location || 'Kuala Lumpur')}</div>
-                        <h3 class="card-title">${esc(asset.title)}</h3>
+                        <div class="card-top">
+                            <div class="card-area">${esc(asset.location || 'Kuala Lumpur')}</div>
+                            <div class="card-icons">
+                                <button class="icon-btn save${isSaved ? ' active' : ''}" onclick="toggleSave(event, '${id}')"
+                                        aria-pressed="${isSaved}" aria-label="${isSaved ? 'Remove from saved' : 'Save'} ${title}" title="${isSaved ? 'Saved' : 'Save'}">${icon('bookmark')}</button>
+                                <button class="icon-btn compare${isCompared ? ' active' : ''}" onclick="toggleCompare(event, '${id}')"
+                                        aria-pressed="${isCompared}" aria-label="${isCompared ? 'Remove from compare' : 'Add to compare'}: ${title}" title="${isCompared ? 'In compare' : 'Compare'}">${icon('scale')}</button>
+                            </div>
+                        </div>
+                        <h3 class="card-title">${title}</h3>
                         <div class="price-row">
-                            <p class="card-price">From RM ${price.toLocaleString()}</p>
+                            ${price > 0
+                                ? `<p class="card-price"><small>From </small>RM ${price.toLocaleString()}</p>`
+                                : `<p class="card-price on-request">Price list on request</p>`}
                             ${psf ? `<span class="card-psf">RM ${psf.toLocaleString()} psf</span>` : ''}
                         </div>
-                        ${specs.length ? `<div class="card-specs">${specs.join('')}</div>` : ''}
+                        <div class="card-specs">${specs.map(esc).join('<span class="sep">·</span>')}</div>
+                        ${note ? `<p class="card-note">${esc(note)}</p>` : ''}
+                        <div class="card-actions">
+                            <button class="btn-line" onclick="event.stopPropagation(); openDetailView('${id}')">View project</button>
+                            <a class="btn-navy" href="${waHref}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${icon('chat', 'ic-sm')}WhatsApp</a>
+                        </div>
                     </div>
-                </div>`;
+                </article>`;
         }
 
         function skeletonCards(n) {
             let html = '';
             for (let i = 0; i < n; i++) {
-                html += `<div class="skeleton-card">
+                html += `<div class="skeleton-card" aria-hidden="true">
                             <div class="sk sk-img"></div>
                             <div class="sk sk-line short"></div>
                             <div class="sk sk-line mid"></div>
                             <div class="sk sk-line price"></div>
                          </div>`;
             }
-            return `<div class="skeleton-row">${html}</div>`;
+            return html;
         }
 
         function showSkeletons() {
@@ -1209,7 +1637,7 @@
 
         // 原本硬切成 Completed / Hot Selling 两条横向轨道。房源只有个位数时，
         // 这个切分会做出「只有一张卡的滚动条」和「藏在屏幕外的第二张」。
-        // 现在是一条直式清单，分类交给上面的 chips。
+        // 现在是一个网格（手机 1 列 / 平板 2 列 / 桌面 3 列），分类交给上面的 chips。
         function renderActiveCardsToDOM(records) {
             const list = document.getElementById('listingsList');
             const count = document.getElementById('resultsCount');
@@ -1235,13 +1663,15 @@
             if (!savedContainer || !section) return;
 
             const savedProps = savedListIds
-                .map(id => globalPropertiesRegistry.find(p => p.id === id))
+                .map(id => findAsset(id))
                 .filter(Boolean);
 
             // 一个空的「Saved」标题只是白占位置，没存东西就整块不出现
             if (!savedProps.length) { section.style.display = 'none'; return; }
 
             section.style.display = 'block';
+            const savedCount = document.getElementById('savedCount');
+            if (savedCount) savedCount.innerText = savedProps.length + (savedProps.length === 1 ? ' project' : ' projects');
             savedContainer.innerHTML = savedProps.map(a => buildPropertyCard(a, { savedList: true })).join('');
         }
         // Chips 不另建一套筛选状态 —— 直接去点筛选面板里那颗对应的 chip，
@@ -1270,6 +1700,9 @@
 
         function syncSearches(val) { document.getElementById('searchInput').value = val; applyAllFilters(); }
 
+        // 首页搜索框跟面板里的搜索框双向同步
+        function onMainSearchInput(val) { document.getElementById('modalSearchInput').value = val; applyAllFilters(); }
+
         function updatePriceSlider(val) {
             const limit = parseInt(val);
             let displayTxt = "";
@@ -1287,6 +1720,7 @@
             chip.addEventListener('click', function() {
                 Array.from(this.parentElement.children).forEach(node => node.classList.remove('selected'));
                 this.classList.add('selected');
+                applyAllFilters();
             });
         });
 
@@ -1303,10 +1737,11 @@
 
         function toggleCompare(event, id) {
             event.stopPropagation();
-            if (compareListIds.includes(id)) { compareListIds = compareListIds.filter(v => v !== id); } 
+            const key = String(id);
+            if (compareListIds.some(v => String(v) === key)) { compareListIds = compareListIds.filter(v => String(v) !== key); }
             else {
                 if (compareListIds.length >= 3) { showToast("You can only compare up to 3 properties."); return; }
-                compareListIds.push(id);
+                compareListIds.push(key);
             }
             applyAllFilters();
         }
@@ -1314,19 +1749,19 @@
         function renderCompareMatrix() {
             const container = document.getElementById('compareContainer');
             if (compareListIds.length === 0) {
-                container.innerHTML = '<div class="empty-compare">No properties selected. Go back to search and click "+ Compare" on a property card.</div>';
+                container.innerHTML = '<div class="empty-compare">No properties selected yet. Tap the compare icon on any project card.</div>';
                 return;
             }
 
-            const selectedProps = compareListIds.map(id => globalPropertiesRegistry.find(p => p.id === id)).filter(Boolean);
-            let html = '<table class="compare-table"><thead><tr><th>Feature</th>';
-            selectedProps.forEach(p => html += `<th>${p.title}</th>`);
+            const selectedProps = compareListIds.map(id => findAsset(id)).filter(Boolean);
+            let html = '<div class="compare-wrap"><table class="compare-table"><thead><tr><th>Feature</th>';
+            selectedProps.forEach(p => html += `<th>${esc(p.title)}</th>`);
             html += '</tr></thead><tbody>';
 
             const features = [
-                { label: 'Status', key: 'status', style: 'color:var(--success); font-weight:700;' },
+                { label: 'Status', key: 'status', style: 'color:var(--success); font-weight:600;' },
                 { label: 'Location', key: 'location' },
-                { label: 'Price', key: 'price', format: val => `RM ${Number(val).toLocaleString()}` },
+                { label: 'Price', key: 'price', format: val => parseInt(val) > 0 ? `From RM ${Number(val).toLocaleString()}` : 'On request', default: 'On request' },
                 { label: 'Property Type', key: 'property_type' },
                 { label: 'Tenure', key: 'tenure', default: 'Freehold' },
                 { label: 'Bedrooms', key: 'bedrooms' },
@@ -1340,11 +1775,11 @@
                 selectedProps.forEach(p => {
                     let val = p[f.key] || f.default || '';
                     if (f.format && p[f.key]) val = f.format(p[f.key]);
-                    html += `<td><span style="${f.style || ''}">${val}</span></td>`;
+                    html += `<td><span style="${f.style || ''}">${esc(val)}</span></td>`;
                 });
                 html += '</tr>';
             });
-            html += '</tbody></table>';
+            html += '</tbody></table></div>';
             container.innerHTML = html;
         }
 
@@ -1383,8 +1818,8 @@
             if(!select) return;
             select.innerHTML = '<option value="">-- Select a saved property to view --</option>';
             savedListIds.forEach(id => {
-                const p = globalPropertiesRegistry.find(x => x.id === id);
-                if(p) select.innerHTML += `<option value="${p.title}">${p.title}</option>`;
+                const p = findAsset(id);
+                if(p) select.innerHTML += `<option value="${esc(p.title)}">${esc(p.title)}</option>`;
             });
             if(savedListIds.length === 0) {
                 select.innerHTML = '<option value="">-- You have not saved any properties yet --</option>';
@@ -1466,7 +1901,7 @@
                 document.getElementById('clientPhone').value = "";
                 
                 const msg = `Hi Kareen, I am ${clientName}. I would like to schedule a viewing for *${propertyName}* on *${currentBookingDate}* at *${timeStr}*. My contact number is ${clientPhone}.`;
-                const waUrl = `https://wa.me/60126501692?text=${encodeURIComponent(msg)}`;
+                const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
                 
                 showToast('Slot locked! Redirecting to WhatsApp...');
                 setTimeout(() => window.open(waUrl, '_blank'), 1500);
@@ -1475,40 +1910,66 @@
             }
         }
 
+        // 顶部（桌面）和底部（手机）两组导航都带 data-nav，一起切换高亮
         function switchNav(viewId, clickedItem) {
-            if(clickedItem) {
-                document.querySelectorAll('.bottom-nav .nav-item').forEach(el => el.classList.remove('active'));
-                clickedItem.classList.add('active');
-            }
+            document.querySelectorAll('[data-nav]').forEach(el => {
+                el.classList.toggle('active', el.getAttribute('data-nav') === viewId);
+            });
             closeDetailView();
             document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
             document.getElementById(viewId + 'View').classList.add('active');
-            document.getElementById('globalSearch').style.display = (viewId === 'search') ? 'block' : 'none';
+            window.scrollTo({ top: 0 });
             
             if(viewId === 'compare') renderCompareMatrix();
             if(viewId === 'schedule') updateScheduleDropdown();
+            if(viewId === 'search' && mapboxMap && document.getElementById('mapView').style.display !== 'none') {
+                setTimeout(() => mapboxMap.resize(), 100);
+            }
         }
 
         // skipHistory：由返回/前进事件触发时用，避免又往纪录里塞一笔
         function openDetailView(assetId, skipHistory) {
-            const t = globalPropertiesRegistry.find(p => p.id === assetId);
+            const t = findAsset(assetId);
             if(t) {
-                document.getElementById('detail-tag').innerText = t.status || 'Details';
+                currentDetailId = String(t.id);
+                const tag = document.getElementById('detail-tag');
+                tag.innerText = statusLabel(t.status);
+                tag.classList.toggle('is-completed', String(t.status || '').includes('Completed'));
                 document.getElementById('detail-title').innerText = t.title;
                 // 顶部那行显示的就是这套房源，而不是一个装饰性的标签
                 document.getElementById('detail-header-title').innerText = t.title;
-                document.getElementById('detail-location').innerText = t.location;
-                document.getElementById('detail-price').innerText = `From RM ${parseInt(t.price).toLocaleString()}`;
+                document.getElementById('detail-location').innerText = t.location || '';
+
+                // 原本是 parseInt(t.price).toLocaleString()，没填价格会显示「From RM NaN」
+                const priceEl = document.getElementById('detail-price');
+                priceEl.innerText = priceText(t);
+                priceEl.classList.toggle('on-request', !(parseInt(t.price || 0) > 0));
+                const psf = psfOf(t);
+                document.getElementById('detail-psf').innerText = psf ? 'RM ' + psf.toLocaleString() + ' psf' : '';
+
+                // 动态写入当前房源的 WhatsApp 咨询链接（含标题、地段、起价及分享链接）
+                const waBtn = document.getElementById('detail-whatsapp');
+                if (waBtn) waBtn.href = waUrlFor(t);
                 
-                const safeImage = t.image_url ? t.image_url.split(',')[0].trim() : 'https://placehold.co/800x600/0B1D3A/C8A96E?text=KAREEN+PREMIUM+ASSET';
-                const galleryData = t.image_url ? t.image_url : safeImage;
+                const images = t.image_url ? t.image_url.split(',').map(s => s.trim()).filter(Boolean) : [];
+                const safeImage = images[0] || 'https://placehold.co/800x600/0B1D3A/C8A96E?text=KAREEN+PREMIUM+ASSET';
+                const galleryData = images.length ? images.join(',') : safeImage;
                 
                 renderLayouts(t);
 
                 const detailImg = document.getElementById('detail-img');
                 detailImg.src = safeImage;
+                detailImg.alt = t.title || 'Property image';
+                detailImg.style.opacity = 1;
                 detailImg.setAttribute('data-images', galleryData);
                 detailImg.setAttribute('data-current', '0');
+
+                // 只有一张图时，箭头和计数都不该出现
+                const multi = images.length > 1;
+                document.querySelectorAll('.detail-slider-btn').forEach(b => b.style.display = multi ? 'flex' : 'none');
+                const counter = document.getElementById('detail-img-count');
+                counter.style.display = multi ? 'block' : 'none';
+                counter.innerText = multi ? '1 / ' + images.length : '';
                 
                 document.getElementById('detail-type').innerText = t.property_type || 'Residential';
                 document.getElementById('detail-beds').innerText = t.bedrooms || '2 - 3 Beds';
@@ -1545,7 +2006,7 @@
                     let amHtml = '';
                     for (const [key, value] of Object.entries(t.nearby_amenities)) {
                         if (Array.isArray(value) && value.length > 0) {
-                            amHtml += `<div><strong style="color:var(--bg-dark); text-transform:uppercase;">${key}:</strong> ${value.join(', ')}</div>`;
+                            amHtml += `<div><strong style="color:var(--bg-dark); text-transform:uppercase; font-size: 10.5px; letter-spacing: 1px; font-weight: 600; display:block; margin-bottom: 2px;">${esc(key)}</strong>${value.map(esc).join(', ')}</div>`;
                         }
                     }
                     if(amHtml) {
@@ -1558,7 +2019,14 @@
                     document.getElementById('detail-amenities-section').style.display = 'none';
                 }
                 
-                document.getElementById('sliderPrice').value = t.price || 550000;
+                // 动态适配总价滑块上下限，避免高于 RM 2M 的高端项目被硬截断在 2,000,000
+                const pVal = parseInt(t.price || 0) > 0 ? parseInt(t.price) : 550000;
+                const priceInput = document.getElementById('sliderPrice');
+                const minVal = pVal < 300000 ? Math.max(50000, Math.floor(pVal / 50000) * 50000) : 300000;
+                const maxVal = Math.max(2000000, Math.ceil((pVal * 1.5) / 100000) * 100000);
+                priceInput.min = minVal;
+                priceInput.max = maxVal;
+                priceInput.value = pVal;
                 calculateMortgage();
             }
 
@@ -1571,13 +2039,17 @@
                 vrBlock.style.display = 'none';
             }
 
-            document.getElementById('detailView').style.display = 'block';
-            setTimeout(() => document.getElementById('detailView').classList.add('active'), 10);
+            const detailView = document.getElementById('detailView');
+            detailView.style.display = 'block';
+            detailView.scrollTop = 0;   // 换一套房源要从顶部开始看，不要停在上一套的计算器
+            document.body.classList.add('detail-open');
+            setTimeout(() => detailView.classList.add('active'), 10);
 
             // 让每套房源有自己的网址：分享出去别人点开就是这一套，
             // 而且手机的返回键会退出详情页而不是整个离开网站。
             if (!skipHistory) {
-                history.pushState({ propertyId: assetId }, '', '#property/' + assetId);
+                detailPushedHistory = true;
+                history.pushState({ propertyId: String(assetId) }, '', '#property/' + assetId);
             }
         }
 
@@ -1629,33 +2101,54 @@
         }
 
         function closeDetailView() {
+            const detailView = document.getElementById('detailView');
+            if (!currentDetailId && (!detailView || detailView.style.display !== 'block')) return;
             // 交给 history 处理，这样这颗按钮和系统返回键走同一条路径，
             // 不会出现「关掉了但网址还停在某套房源」的错位状态。
-            if (history.state && history.state.propertyId) { history.back(); return; }
+            if (detailPushedHistory && history.state && history.state.propertyId) {
+                detailPushedHistory = false;
+                history.back();
+                return;
+            }
+            if (history.state && history.state.propertyId) {
+                history.replaceState(null, '', location.pathname + location.search);
+            }
             hideDetailView();
         }
 
         function hideDetailView() {
-            document.getElementById('detailView').classList.remove('active');
-            setTimeout(() => document.getElementById('detailView').style.display = 'none', 300);
+            const detailView = document.getElementById('detailView');
+            detailView.classList.remove('active');
+            document.body.classList.remove('detail-open');
+            currentDetailId = null;
+            detailPushedHistory = false;
+            setTimeout(() => {
+                // 动画中途又打开了另一套的话，别把它藏掉
+                if (!detailView.classList.contains('active')) detailView.style.display = 'none';
+            }, 300);
         }
 
         window.addEventListener('popstate', (e) => {
-            if (e.state && e.state.propertyId) openDetailView(e.state.propertyId, true);
-            else hideDetailView();
+            if (e.state && e.state.propertyId) {
+                detailPushedHistory = true;
+                openDetailView(e.state.propertyId, true);
+            } else {
+                hideDetailView();
+            }
         });
 
         // 有人带着 #property/xxx 的网址进来时，资料载完直接开那一套
         function openFromHash() {
             const m = location.hash.match(/^#property\/(.+)$/);
             if (!m) return;
-            const asset = globalPropertiesRegistry.find(p => String(p.id) === m[1]);
+            const asset = findAsset(m[1]);
             if (!asset) return;
 
             // 关键：让「带 hash 进站」这一笔纪录本身也带上 state。
             // 少了这行，之后任何 popstate 都会在这笔纪录上读到 null，
             // 反而把刚开好的详情页关掉。
-            history.replaceState({ propertyId: asset.id }, '', location.hash);
+            detailPushedHistory = false;
+            history.replaceState({ propertyId: String(asset.id) }, '', location.hash);
             openDetailView(asset.id, true);
         }
 
